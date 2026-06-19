@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo Raviera — Dashboard Tráfego Digital</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f0f2f5;--card:#fff;--border:#e2e8f0;--text:#1a202c;--muted:#64748b;
+  --accent:#1e3a5f;
+  --meta:#1877F2;--meta-bg:#eff6ff;--meta-light:#dbeafe;
+  --google:#4285F4;--google-bg:#f0f7ff;--google-light:#bfdbfe;
+  --green:#16a34a;--green-bg:#dcfce7;
+  --red:#dc2626;--red-bg:#fee2e2;
+  --yellow:#d97706;--yellow-bg:#fef3c7;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px;}
+
+/* HEADER */
+header{background:var(--accent);color:#fff;padding:10px 20px 0;position:sticky;top:0;z-index:200;box-shadow:0 2px 10px rgba(0,0,0,.25);}
+.h-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.logo{font-size:17px;font-weight:800;letter-spacing:1.5px;}
+.sub{font-size:11px;opacity:.7;}
+.h-right{display:flex;align-items:center;gap:10px;}
+.btn{border:none;color:#fff;padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;}
+.btn-setup{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);}
+.btn-setup:hover{background:rgba(255,255,255,.28);}
+.h-upd{font-size:10px;opacity:.5;text-align:right;line-height:1.5;}
+
+/* CONTROLS */
+.h-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:0;}
+
+/* Platform tabs */
+.ptabs{display:flex;}
+.ptab{padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,.6);border-bottom:3px solid transparent;transition:.15s;display:flex;align-items:center;gap:6px;}
+.ptab:hover{color:#fff;background:rgba(255,255,255,.08);}
+.ptab.active{color:#fff;border-bottom-color:#fff;}
+.ptab.active.meta-tab{border-bottom-color:#60a5fa;}
+.ptab.active.google-tab{border-bottom-color:#86efac;}
+.ptab.active.creative-tab{border-bottom-color:#fbbf24;}
+
+/* Month + Store bar */
+.filters-bar{display:flex;align-items:center;gap:10px;padding:6px 0 4px;flex-wrap:wrap;}
+.month-tabs{display:flex;gap:3px;}
+.mtab{padding:4px 11px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent;}
+.mtab:hover{background:rgba(255,255,255,.15);}
+.mtab.active{background:#fff;color:var(--accent);}
+select.ssel{padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:12px;cursor:pointer;outline:none;min-width:210px;}
+select.ssel option{background:#1e3a5f;}
+.filter-sep{width:1px;height:22px;background:rgba(255,255,255,.2);}
+
+/* MAIN */
+main{max-width:1450px;margin:0 auto;padding:16px 18px;}
+
+/* ALERT STRIP */
+.astrip{border-radius:10px;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#fff;font-size:13px;}
+.as-red{background:#7f1d1d;}.as-yellow{background:#78350f;}.as-ok{background:#14532d;}
+.achip{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:rgba(255,255,255,.2);}
+
+/* KPI GRID */
+.kpi-grid{display:grid;gap:12px;margin-bottom:16px;}
+.kg-5{grid-template-columns:2fr 1fr 1fr 1fr 1fr;}
+.kg-4{grid-template-columns:2fr 1fr 1fr 1fr;}
+.kcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);}
+.kcard.feat{border-color:var(--meta);box-shadow:0 0 0 2px #1877F228;}
+.kcard.feat::before,.kcard.meta-k::before{background:var(--meta);}
+.kcard.google-k::before{background:var(--google);}
+.kcard.green-k::before{background:var(--green);}
+.src-tag{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;display:inline-block;margin-bottom:3px;}
+.st-m{background:#1877F215;color:#1877F2;}.st-g{background:#4285F415;color:#4285F4;}
+.st-both{background:#6366f115;color:#6366f1;}
+.kl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+.kv{font-size:26px;font-weight:800;color:var(--accent);margin:4px 0 2px;line-height:1;}
+.kv.big{font-size:36px;color:var(--meta);}
+.kv.goog{font-size:36px;color:var(--google);}
+.kd{font-size:12px;font-weight:700;margin-top:3px;}
+.kp{font-size:11px;color:var(--muted);margin-top:2px;}
+.kd-dual{margin-top:5px;display:flex;flex-direction:column;gap:3px;}
+.kd-row{display:flex;align-items:center;gap:5px;font-size:11px;}
+.kd-lbl{color:var(--muted);font-size:10px;white-space:nowrap;}
+.dup{color:var(--green);}.ddown{color:var(--red);}.dinvup{color:var(--red);}.dinvdown{color:var(--green);}.dflat{color:var(--muted);}
+
+/* PLATFORM BADGE big */
+.plat-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px 16px;border-radius:10px;}
+.plat-header.meta-h{background:var(--meta-bg);border:1px solid var(--meta-light);}
+.plat-header.google-h{background:var(--google-bg);border:1px solid var(--google-light);}
+.plat-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.plat-icon.meta-i{background:var(--meta);}.plat-icon.google-i{background:#fff;border:1px solid var(--google-light);}
+.plat-title{font-size:16px;font-weight:800;}
+.plat-sub{font-size:11px;color:var(--muted);}
+
+/* CHART ROW */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;}
+.chart-title{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.chart-box{position:relative;height:200px;}
+
+/* CREATIVE SECTION */
+.creative-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.creative-ranking{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.creative-chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.rank-title{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.rank-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;position:relative;}
+.rank-item:last-child{border-bottom:none;}
+.rank-item.winner{background:#fef9e7;margin:-2px -12px;padding:12px 12px;border-radius:8px;border-bottom:none;}
+.rank-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.rb-1{background:#fbbf24;color:#78350f;}
+.rb-2{background:#e5e7eb;color:#374151;}
+.rb-3{background:#d97706;color:#fff;}
+.rb-n{background:#f1f5f9;color:var(--muted);}
+.rank-info{flex:1;}
+.rank-format{font-size:13px;font-weight:700;}
+.rank-metrics{font-size:11px;color:var(--muted);margin-top:2px;}
+.rank-conv{text-align:right;}
+.conv-big{font-size:18px;font-weight:800;color:var(--green);}
+.conv-label{font-size:10px;color:var(--muted);}
+.winner-badge{background:#fbbf24;color:#78350f;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;margin-left:8px;}
+.conv-bar-wrap{margin-top:4px;background:#f1f5f9;border-radius:4px;height:5px;width:100%;overflow:hidden;}
+.conv-bar{height:100%;border-radius:4px;background:var(--green);}
+
+.creative-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.cdetail-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.cdetail-card.best{border-color:#fbbf24;box-shadow:0 0 0 2px #fbbf2428;}
+.cdetail-card.best::before{content:'🏆 Melhor performance';display:block;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;padding:3px 8px;border-radius:6px;margin-bottom:8px;width:fit-content;}
+.cformat{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:6px;}
+.cformat-sub{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.cmetrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.cm{background:#f8fafc;border-radius:6px;padding:6px 8px;}
+.cm-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;}
+.cm-v{font-size:14px;font-weight:700;color:var(--text);}
+.cm-v.green{color:var(--green);}
+
+/* SECTION TITLE */
+.sec{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid var(--accent);}
+
+/* ATTENTION */
+.attn-wrap{background:var(--card);border:1px solid #fca5a5;border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.attn-hdr{background:#fef2f2;padding:9px 14px;font-size:12px;font-weight:700;color:#991b1b;}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr.h1{color:#fff;}
+thead tr.h1.meta-h1{background:var(--meta);}
+thead tr.h1.google-h1{background:#1a73e8;}
+thead tr.h1.dark-h1{background:var(--accent);}
+thead tr.h1 th{padding:9px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;text-align:center;}
+thead tr.h1 th.tl{text-align:left;}
+thead tr.h2{background:#1a3a5088;}
+thead tr.h2.meta-h2{background:#1877F288;}
+thead tr.h2.google-h2{background:#1a73e888;}
+thead tr.h2 th{font-size:10px;color:rgba(255,255,255,.75);padding:4px 9px;font-weight:500;text-align:center;}
+thead tr.h2 th.tl{text-align:left;}
+
+.sdot{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;}
+.sd-r{background:#fee2e2;}.sd-y{background:#fef3c7;}.sd-g{background:#dcfce7;}
+tr.gr{cursor:pointer;user-select:none;}
+tr.gr.meta-gr{background:#eff6ff;}
+tr.gr.google-gr{background:#f0f9ff;}
+tr.gr.dark-gr{background:#eef2f8;}
+tr.gr td{padding:8px 9px;font-weight:700;font-size:12px;border-bottom:1px solid var(--border);}
+tr.gr.meta-gr td{color:var(--meta);}
+tr.gr.google-gr td{color:#1a73e8;}
+tr.gr.dark-gr td{color:var(--accent);}
+.gi{font-size:11px;opacity:.6;display:inline-block;transition:transform .2s;}
+tr.gr.col .gi{transform:rotate(-90deg);}
+tr.sr td{padding:7px 9px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+tr.sr:hover{background:#f8fafc;}
+tr.sr.hidden{display:none;}
+tr.sr.fr td:first-child{border-left:3px solid var(--red);}
+tr.sr.fy td:first-child{border-left:3px solid var(--yellow);}
+tr.tot td{padding:9px 9px;font-weight:800;border-top:2px solid;border-bottom:2px solid;}
+tr.tot.meta-tot{background:#eff6ff;border-color:var(--meta);}
+tr.tot.google-tot{background:#f0f9ff;border-color:#1a73e8;}
+tr.tot.dark-tot{background:#eef2f8;border-color:var(--accent);}
+.cn{font-size:12px;padding-left:22px !important;color:var(--muted);cursor:pointer;text-decoration:underline dotted;}
+td.mc{text-align:right;padding:5px 9px !important;white-space:nowrap;}
+td.lc{background:#eff6ff;}td.gc{background:#f0f9ff;}
+.mv{font-size:13px;font-weight:700;}
+.lv{font-size:15px;font-weight:800;color:var(--meta);}
+.gv{font-size:15px;font-weight:800;color:#1a73e8;}
+.prev{font-size:10px;color:var(--muted);}
+.chip{display:inline-block;padding:1px 5px;border-radius:10px;font-size:10px;font-weight:700;margin-left:3px;}
+.cu{background:var(--green-bg);color:var(--green);}
+.cd{background:var(--red-bg);color:var(--red);}
+.ciu{background:var(--red-bg);color:var(--red);}
+.cid{background:var(--green-bg);color:var(--green);}
+.cf{background:#f1f5f9;color:var(--muted);}
+
+/* STORE PANEL */
+#store-panel{display:none;}
+.sp-hdr{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.sp-name{font-size:20px;font-weight:800;color:var(--accent);}
+.sp-grp{font-size:12px;color:var(--muted);margin-top:3px;}
+.sp-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.sptab{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:var(--card);color:var(--muted);}
+.sptab.active.m{background:var(--meta-bg);border-color:var(--meta);color:var(--meta);}
+.sptab.active.g{background:var(--google-bg);border-color:var(--google);color:var(--google);}
+.sp-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.sp-chart-row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
+.sp-table table th{background:#eef2f8;color:var(--accent);padding:8px 12px;font-size:11px;font-weight:700;text-align:center;}
+.sp-table table th:first-child{text-align:left;}
+.sp-table table td{padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center;}
+.sp-table table td:first-child{text-align:left;font-weight:600;color:var(--muted);}
+.sp-table table tr.cur td{font-weight:700;background:#eff6ff;}
+.sp-table table tr.cur td:first-child{color:var(--meta);}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:center;justify-content:center;}
+.mov.open{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:26px;max-width:660px;width:90%;max-height:85vh;overflow-y:auto;}
+.modal h2{color:var(--accent);font-size:17px;margin-bottom:16px;}
+.step{display:flex;gap:12px;margin-bottom:18px;}
+.snum{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sbody h4{font-size:13px;color:var(--accent);margin-bottom:3px;}
+.sbody p{font-size:12px;color:var(--muted);line-height:1.6;}
+.sbody code{background:#f1f5f9;padding:2px 5px;border-radius:4px;font-family:monospace;font-size:11px;color:#1e3a5f;}
+.mclose{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);}
+.ptag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700;margin-right:5px;}
+.pt-m{background:#1877F215;color:#1877F2;}.pt-g{background:#4285F415;color:#4285F4;}.pt-s{background:#0F9D5815;color:#0F9D58;}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:rgba(30,58,95,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:999;}
+.spin{width:40px;height:40px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;margin-bottom:14px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:16px;border-top:1px solid var(--border);}
+
+/* LOGO */
+.logo-wrap{display:flex;align-items:center;gap:11px;}
+.logo-mark{display:flex;align-items:center;flex-shrink:0;}
+.logo-mark svg{height:42px;width:auto;}
+
+/* COMPARISON TOGGLE */
+.cmp-toggle{display:flex;background:rgba(255,255,255,.1);border-radius:20px;padding:2px;gap:0;border:1px solid rgba(255,255,255,.2);}
+.ctab{padding:3px 12px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;border:none;color:rgba(255,255,255,.65);background:transparent;transition:.15s;white-space:nowrap;}
+.ctab:hover{color:#fff;}
+.ctab.active{background:#fff;color:var(--accent);}
+
+/* CREATIVE ENHANCED */
+.cre-platform-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.cre-ptab{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:var(--card);color:var(--muted);}
+.cre-ptab.active.m{background:var(--meta-bg);border-color:var(--meta);color:var(--meta);}
+.cre-ptab.active.g{background:var(--google-bg);border-color:#1a73e8;color:#1a73e8;}
+.creative-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:20px;}
+.cre-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:.15s;position:relative;}
+.cre-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-1px);}
+.cre-card.best-card{border-color:#fbbf24;box-shadow:0 0 0 2px #fbbf2440;}
+.cre-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden;}
+.cre-badge-best{position:absolute;top:8px;right:8px;background:#fbbf24;color:#78350f;font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;text-transform:uppercase;}
+.cre-badge-plat{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;}
+.cre-badge-meta{background:#1877F2;color:#fff;}
+.cre-badge-google{background:#4285F4;color:#fff;}
+.cre-body{padding:12px 14px;}
+.cre-name{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:2px;}
+.cre-sub{font-size:10px;color:var(--muted);margin-bottom:10px;}
+.cre-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.cre-bar-label{font-size:10px;color:var(--muted);width:50px;flex-shrink:0;}
+.cre-bar-outer{flex:1;background:#f1f5f9;border-radius:4px;height:6px;overflow:hidden;}
+.cre-bar-inner{height:100%;border-radius:4px;transition:.4s;}
+.cre-bar-val{font-size:10px;font-weight:700;width:38px;text-align:right;flex-shrink:0;}
+.cre-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;}
+.cre-stat{background:#f8fafc;border-radius:6px;padding:5px 7px;}
+.cre-stat-l{font-size:9px;color:var(--muted);text-transform:uppercase;}
+.cre-stat-v{font-size:13px;font-weight:800;color:var(--text);}
+.cre-stat-v.green{color:var(--green);}
+.cre-top-banner{background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:12px;padding:16px 20px;margin-bottom:16px;color:#fff;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.cre-top-kpi{text-align:center;min-width:80px;}
+.cre-top-kpi-v{font-size:22px;font-weight:800;}
+.cre-top-kpi-l{font-size:10px;opacity:.75;margin-top:2px;}
+.cre-divider{width:1px;height:40px;background:rgba(255,255,255,.2);}
+.cre-placement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:16px;}
+.cre-place-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.cre-place-icon{font-size:20px;margin-bottom:6px;}
+.cre-place-name{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;}
+.cre-place-conv{font-size:20px;font-weight:800;color:var(--green);}
+.cre-place-sub{font-size:10px;color:var(--muted);}
+
+@media(max-width:860px){.kg-5,.kg-4{grid-template-columns:1fr 1fr;}.chart-row,.creative-grid,.sp-chart-row{grid-template-columns:1fr;}.hm{display:none;}.sp-kpi-grid{grid-template-columns:1fr 1fr;}.creative-detail-grid{grid-template-columns:1fr;}.cmp-toggle{display:none;}.creative-cards-grid{grid-template-columns:1fr 1fr;}}
+
+/* ── AUTH ─────────────────────────────────────────────────── */
+/* User badge in header */
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spin"></div><div style="font-size:15px;font-weight:600;">Carregando dashboard...</div><div id="lmsg" style="font-size:12px;opacity:.65;margin-top:6px;">Iniciando</div></div>
+
+
+
+<!-- SETUP PANEL — shown when no data is connected -->
+<div id="setup-panel" style="display:none;max-width:820px;margin:60px auto;padding:0 20px;">
+  <div style="background:#fff;border-radius:16px;box-shadow:0 4px 32px rgba(0,0,0,.12);overflow:hidden;">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);padding:28px 32px;color:#fff;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:32px;">🚀</div>
+        <div>
+          <div style="font-size:20px;font-weight:800;">Configurar Dashboard Raviera</div>
+          <div style="font-size:13px;opacity:.8;margin-top:4px;">Conecte o Google Sheets ou importe CSVs para começar</div>
+        </div>
+      </div>
+    </div>
+    <!-- Body -->
+    <div style="padding:28px 32px;">
+
+      <!-- OPTION A — Google Sheets automático -->
+      <div style="border:2px solid #2563eb;border-radius:12px;padding:20px 24px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="background:#2563eb;color:#fff;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;">OPÇÃO A — RECOMENDADO</span>
+          <span style="font-size:14px;font-weight:700;color:#1e3a5f;">Atualização automática via Google Sheets</span>
+        </div>
+        <div style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:16px;">
+          Cole as URLs públicas das abas da planilha Raviera publicadas como CSV.<br>
+          O dashboard buscará os dados automaticamente cada vez que for aberto.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">URL — Meta Dados 2026</label>
+            <input id="inp-meta" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">URL — Google Dados 2026</label>
+            <input id="inp-google" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">URL — Meta Dados 2025 (comparativo)</label>
+            <input id="inp-meta25" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">URL — Google Dados 2025 (comparativo)</label>
+            <input id="inp-goog25" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:11px;">
+          </div>
+        </div>
+        <button onclick="saveURLs()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;">✓ Salvar e carregar dados</button>
+        <span id="url-msg" style="font-size:12px;margin-left:10px;color:#64748b;"></span>
+      </div>
+
+      <!-- OPTION B — Upload manual CSV -->
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:20px 24px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="background:#64748b;color:#fff;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;">OPÇÃO B</span>
+          <span style="font-size:14px;font-weight:700;color:#1e3a5f;">Importar CSV manualmente</span>
+        </div>
+        <div style="font-size:12px;color:#64748b;line-height:1.6;margin-bottom:14px;">
+          Exporte as abas da planilha como CSV (<strong>Arquivo → Fazer download → CSV</strong>) e importe abaixo.<br>
+          Os dados carregam na sessão atual; para persistir, use a Opção A.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">CSV — Meta Ads 2026</label>
+            <input type="file" accept=".csv" onchange="loadCSV(this,'meta')" style="font-size:11px;width:100%;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">CSV — Google Ads 2026</label>
+            <input type="file" accept=".csv" onchange="loadCSV(this,'google')" style="font-size:11px;width:100%;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">CSV — Meta Ads 2025 (comparativo)</label>
+            <input type="file" accept=".csv" onchange="loadCSV(this,'meta25')" style="font-size:11px;width:100%;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px;">CSV — Google Ads 2025 (comparativo)</label>
+            <input type="file" accept=".csv" onchange="loadCSV(this,'goog25')" style="font-size:11px;width:100%;">
+          </div>
+        </div>
+        <button onclick="activateCSV()" style="margin-top:12px;background:#475569;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:700;cursor:pointer;">▶ Carregar dashboard</button>
+        <span id="csv-msg" style="font-size:12px;margin-left:10px;color:#64748b;"></span>
+      </div>
+
+      <!-- PASSO A PASSO -->
+      <div style="background:#f8fafc;border-radius:12px;padding:20px 24px;">
+        <div style="font-size:14px;font-weight:800;color:#1e3a5f;margin-bottom:14px;">📋 Passo a passo — Atualização Automática Completa</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:1.6;color:#374151;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#2563eb;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">1</span>
+            <div><strong>Criar planilha Google Sheets</strong><br>Crie uma planilha chamada <em>"Raviera — Dados Tráfego"</em>. Acesse <strong>Extensões → Apps Script</strong> e cole o arquivo <code>meta_ads_sync.gs</code> fornecido.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#2563eb;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">2</span>
+            <div><strong>Token de acesso Meta Ads</strong><br>Acesse <code>business.facebook.com → Configurações → Usuários do Sistema</code>. Crie um usuário do sistema, gere token com permissões <code>ads_read</code> + <code>read_insights</code>. Cole em <code>META_ACCESS_TOKEN</code> no script.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#2563eb;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">3</span>
+            <div><strong>IDs das 26 contas Meta Ads</strong><br>No Meta Ads Manager, o ID de conta aparece na URL: <code>act=NUMERO</code>. Cole cada ID no array <code>META_AD_ACCOUNTS</code> do script no formato <code>act_NUMERO</code>.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#2563eb;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">4</span>
+            <div><strong>Executar o script pela primeira vez</strong><br>No Apps Script, rode a função <code>syncMetaAds()</code> manualmente. Ela criará as abas <em>"Meta Dados"</em> e <em>"Meta Dados 2025"</em> com todos os dados históricos.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#1a9e5c;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">5</span>
+            <div><strong>Publicar como CSV</strong><br>Na planilha: <strong>Arquivo → Publicar na web</strong>. Publique cada aba (<em>Meta Dados</em>, <em>Google Dados</em>, <em>Meta Dados 2025</em>, <em>Google Dados 2025</em>) no formato <strong>CSV</strong>. Copie as 4 URLs geradas.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#1a9e5c;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">6</span>
+            <div><strong>Colar as URLs acima e salvar</strong><br>Cole as 4 URLs nos campos da <strong>Opção A</strong> acima e clique em <em>"Salvar e carregar dados"</em>. As URLs ficam salvas no navegador — não precisa repetir.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <span style="background:#f59e0b;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;">7</span>
+            <div><strong>Ativar atualização diária automática</strong><br>No Apps Script, execute <code>criarGatilhoDiario()</code> <strong>uma única vez</strong>. Todo dia às 7h o script rodará sozinho, atualizará a planilha, e ao abrir o dashboard ele mostrará os dados do dia.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mov" id="mov" onclick="if(event.target===this)closeMod()">
+  <div class="modal">
+    <button class="mclose" onclick="closeMod()">✕</button>
+    <h2>⚙️ Como configurar a atualização automática</h2>
+    <div class="step"><div class="snum">1</div><div class="sbody"><h4><span class="ptag pt-s">Google Sheets</span> Criar a planilha de dados</h4><p>Crie uma planilha Google Sheets. Cole o arquivo <code>meta_ads_sync.gs</code> em <strong>Extensões → Apps Script</strong>. Ele cria automaticamente as abas separadas para Meta Ads e Google Ads.</p></div></div>
+    <div class="step"><div class="snum">2</div><div class="sbody"><h4><span class="ptag pt-m">Meta Ads</span> Token de acesso permanente</h4><p>Acesse <code>developers.facebook.com/tools/explorer</code>. Para token sem expiração, crie um <strong>Usuário do Sistema</strong> no Meta Business Suite → Configurações → Usuários do Sistema. Permissões: <code>ads_read</code> e <code>read_insights</code>. Cole na variável <code>META_ACCESS_TOKEN</code> do script.</p></div></div>
+    <div class="step"><div class="snum">3</div><div class="sbody"><h4><span class="ptag pt-m">Meta Ads</span> IDs das 26 contas</h4><p>No Meta Ads Manager, o ID aparece na URL: <code>adsmanager.facebook.com/adsmanager/manage/ads?act=<strong>NUMERO</strong></code>. Cole cada ID no formato <code>act_NUMERO</code> no script.</p></div></div>
+    <div class="step"><div class="snum">4</div><div class="sbody"><h4><span class="ptag pt-g">Google Ads</span> IDs das contas Google</h4><p>No Google Ads Manager, cada conta tem um ID no formato <code>XXX-XXX-XXXX</code>. Habilite a API do Google Ads no Apps Script e cole os IDs na seção <code>GOOGLE_ADS_ACCOUNTS</code>.</p></div></div>
+    <div class="step"><div class="snum">5</div><div class="sbody"><h4><span class="ptag pt-s">Sheets</span> Publicar e conectar</h4><p>Após o primeiro sync, vá em <strong>Arquivo → Publicar na web</strong>. Publique as abas <code>Meta Dados</code> e <code>Google Dados</code> separadamente em CSV. Cole as URLs nas variáveis <code>META_CSV_URL</code> e <code>GOOGLE_CSV_URL</code> no dashboard.</p></div></div>
+    <div class="step"><div class="snum">6</div><div class="sbody"><h4>⏰ Atualização automática diária</h4><p>Execute <code>criarGatilhoDiario()</code> no Apps Script uma vez. Todo dia às 7h o script roda automaticamente, atualiza ambas as planilhas e o dashboard reflete os dados novos.</p></div></div>
+  </div>
+</div>
+
+<div id="main-dash">
+<header>
+  <div class="h-row1">
+    <div class="logo-wrap">
+      <div class="logo-mark">
+        <img src="data:image/png;base64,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" alt="Grupo Raviera 60 Anos" style="height:46px;width:auto;display:block;">
+      </div>
+      <div style="margin-left:6px;">
+        <div class="sub">Dashboard Tráfego Digital &middot; Meta Ads + Google Ads</div>
+      </div>
+    </div>
+    <div class="h-right">
+      <button class="btn btn-setup" onclick="openMod()">⚙️ Como configurar</button>
+      <div class="h-upd" id="hupd"></div>
+    </div>
+  </div>
+  <!-- Platform tabs -->
+  <div class="ptabs" id="ptabs">
+    <button class="ptab active" onclick="switchPlatform('geral')">🏠 Visão Geral</button>
+    <button class="ptab meta-tab" onclick="switchPlatform('meta')"><span style="color:#60a5fa">f</span> Meta Ads</button>
+    <button class="ptab google-tab" onclick="switchPlatform('google')">
+      <svg width="12" height="12" viewBox="0 0 24 24"><path fill="#60a5fa" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#86efac" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbf24" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#f87171" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Google Ads
+    </button>
+    <button class="ptab creative-tab" onclick="switchPlatform('creative')">🎨 Melhores Criativos</button>
+  </div>
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="month-tabs" id="mtabs"></div>
+    <div class="filter-sep"></div>
+    <span class="cmp-label">Alertas:</span><div class="cmp-toggle" id="cmpToggle">
+      <button class="ctab active" id="ctab-prev" onclick="setCmpMode('prev')">M. Ant.</button>
+      <button class="ctab" id="ctab-yoy" onclick="setCmpMode('yoy')">Ano Ant.</button>
+    </div>
+    <div class="filter-sep"></div>
+    <select class="ssel" id="ssel" onchange="onStore(this.value)">
+      <option value="">Todas as lojas</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="astrip as-ok" id="astrip">
+    <span id="atitle">⬤ Calculando...</span>
+    <div id="achips" style="display:flex;gap:6px;"></div>
+  </div>
+
+  <!-- FULL VIEW -->
+  <div id="full-view">
+
+    <!-- GERAL -->
+    <div id="view-geral">
+      <div class="kpi-grid kg-5" id="kpi-geral"></div>
+      <div class="chart-row">
+        <div class="chart-card"><div class="chart-title" style="color:var(--meta)">📊 Meta Ads — Leads por Grupo</div><div class="chart-box"><canvas id="chMetaLeads"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" style="color:#1a73e8">📊 Google Ads — Conversões por Grupo</div><div class="chart-box"><canvas id="chGoogleConv"></canvas></div></div>
+      </div>
+      <div id="attn-sec" style="display:none;margin-bottom:16px;">
+        <div class="sec">🚨 Concessionárias que precisam de atenção</div>
+        <div class="attn-wrap"><div class="attn-hdr">⚠️ Lojas com queda expressiva de leads/conversões ou aumento de CPL/CPC</div>
+          <div style="overflow-x:auto;"><table><thead><tr class="h1 dark-h1"><th class="tl">Status</th><th class="tl">Concessionária</th><th>Canal</th><th>Leads/Conv. Atual</th><th>Anterior</th><th>Δ%</th><th>Custo/Lead</th><th>Δ CPL</th><th>Motivo</th></tr></thead><tbody id="attn-body"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="sec" style="margin-top:4px;">&#128202; Taxa de Convers&#227;o por Concession&#225;ria</div>
+      <div class="chart-card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+          <div class="chart-title" style="margin-bottom:0;">Leads/Cliques (Meta) &amp; Conv/Cliques (Google) &mdash; <span id="conv-period-lbl"></span></div>
+          <div style="display:flex;gap:6px;">
+            <button id="convtab-meta" class="sptab active m" onclick="setConvPlat('meta')" style="font-size:11px;padding:4px 12px;">Meta</button>
+            <button id="convtab-google" class="sptab g" onclick="setConvPlat('google')" style="font-size:11px;padding:4px 12px;">Google</button>
+            <button id="convtab-both" class="sptab" onclick="setConvPlat('both')" style="font-size:11px;padding:4px 12px;border-color:#6366f1;color:#6366f1;">Ambos</button>
+          </div>
+        </div>
+        <div style="position:relative;height:280px;"><canvas id="chConvStore"></canvas></div>
+      </div>
+      <div class="sec">📋 Resumo por Concessionária — Ambos os Canais</div>
+      <div class="table-wrap">
+        <table><thead>
+          <tr class="h1 dark-h1"><th class="tl" style="width:32px">⚡</th><th class="tl">Concessionária</th><th class="hm" colspan="3" style="background:#1877F260">Meta · Leads</th><th colspan="2" style="background:#1877F260">Meta · CPL</th><th class="hm" colspan="3" style="background:#1a73e860">Google · Conv.</th><th colspan="2" style="background:#1a73e860">Google · CPA</th></tr>
+          <tr class="h2" id="subGeral"></tr>
+        </thead><tbody id="bodyGeral"></tbody></table>
+      </div>
+    </div>
+
+    <!-- META -->
+    <div id="view-meta" style="display:none;">
+      <div class="plat-header meta-h">
+        <div class="plat-icon meta-i" style="font-size:20px;color:#fff;">f</div>
+        <div><div class="plat-title" style="color:var(--meta)">Meta Ads</div><div class="plat-sub">Facebook · Instagram · Reels · Stories</div></div>
+        <div style="margin-left:auto;font-size:12px;color:var(--muted);"><span id="meta-period"></span></div>
+      </div>
+      <div class="kpi-grid kg-5" id="kpi-meta"></div>
+      <div class="chart-row">
+        <div class="chart-card"><div class="chart-title" style="color:var(--meta)">Leads por Grupo</div><div class="chart-box"><canvas id="chM1"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" style="color:var(--meta)">Investimento por Grupo (R$)</div><div class="chart-box"><canvas id="chM2"></canvas></div></div>
+      </div>
+      <div class="sec" style="border-color:var(--meta);">Performance Meta Ads por Concessionária</div>
+      <div class="table-wrap">
+        <table><thead>
+          <tr class="h1 meta-h1"><th class="tl" style="width:32px">⚡</th><th class="tl">Concessionária</th><th colspan="3">LEADS</th><th colspan="2">Investimento</th><th colspan="2">CPL (R$)</th><th class="hm" colspan="2">Impressões</th><th class="hm" colspan="2">CTR</th></tr>
+          <tr class="h2 meta-h2" id="subMeta"></tr>
+        </thead><tbody id="bodyMeta"></tbody></table>
+      </div>
+    </div>
+
+    <!-- GOOGLE -->
+    <div id="view-google" style="display:none;">
+      <div class="plat-header google-h">
+        <div class="plat-icon google-i">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.47 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        </div>
+        <div><div class="plat-title" style="color:#1a73e8">Google Ads</div><div class="plat-sub">Search · Display · Performance Max · YouTube</div></div>
+        <div style="margin-left:auto;font-size:12px;color:var(--muted);"><span id="google-period"></span></div>
+      </div>
+      <div class="kpi-grid kg-5" id="kpi-google"></div>
+      <div class="chart-row">
+        <div class="chart-card"><div class="chart-title" style="color:#1a73e8">Conversões por Grupo</div><div class="chart-box"><canvas id="chG1"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" style="color:#1a73e8">Investimento por Grupo (R$)</div><div class="chart-box"><canvas id="chG2"></canvas></div></div>
+      </div>
+      <div class="sec" style="border-color:#1a73e8;">Performance Google Ads por Concessionária</div>
+      <div class="table-wrap">
+        <table><thead>
+          <tr class="h1 google-h1"><th class="tl" style="width:32px">⚡</th><th class="tl">Concessionária</th><th colspan="3">CONVERSÕES</th><th colspan="2">Investimento</th><th colspan="2">CPA (R$)</th><th class="hm" colspan="2">Cliques</th><th class="hm" colspan="2">CTR</th></tr>
+          <tr class="h2 google-h2" id="subGoogle"></tr>
+        </thead><tbody id="bodyGoogle"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CRIATIVOS -->
+    <div id="view-creative" style="display:none;">
+      <!-- top banner summary -->
+      <div class="cre-top-banner" id="cre-banner"></div>
+
+      <!-- store filter -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+        <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;">Loja:</span>
+        <select id="cre-ssel" onchange="onCrStore(this.value)" style="padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:12px;min-width:220px;cursor:pointer;">
+          <option value="">Todas as lojas (consolidado)</option>
+        </select>
+        <span id="cre-store-tag" style="display:none;font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:#1877F215;color:#1877F2;"></span>
+      </div>
+
+      <!-- platform tabs -->
+      <div class="cre-platform-tabs">
+        <button class="cre-ptab active m" id="crePtab-meta" onclick="setCrPlat('meta',this)">&#128248; Meta Ads</button>
+        <button class="cre-ptab g" id="crePtab-google" onclick="setCrPlat('google',this)">&#128269; Google Ads</button>
+      </div>
+
+      <!-- meta creative view -->
+      <div id="cre-meta-view">
+        <div class="sec" style="border-color:var(--meta);">&#127374; Ranking por Taxa de Conversão — Meta Ads</div>
+        <div class="creative-cards-grid" id="cre-meta-cards"></div>
+
+        <div class="chart-row" style="margin-bottom:16px;">
+          <div class="chart-card">
+            <div class="chart-title" style="color:var(--meta)">Leads por Formato</div>
+            <div style="height:200px;"><canvas id="chCreativeLeads"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title" style="color:var(--meta)">CPL por Formato (R$)</div>
+            <div style="height:200px;"><canvas id="chCreativeCPL"></canvas></div>
+          </div>
+        </div>
+
+        <div class="sec" style="border-color:var(--meta);">&#128205; Performance por Posicionamento</div>
+        <div class="cre-placement-grid" id="cre-placements"></div>
+      </div>
+
+      <!-- google creative view -->
+      <div id="cre-google-view" style="display:none;">
+        <div class="sec" style="border-color:#1a73e8;">&#127374; Ranking por Taxa de Conversão — Google Ads</div>
+        <div class="creative-cards-grid" id="cre-google-cards"></div>
+
+        <div class="chart-row" style="margin-bottom:16px;">
+          <div class="chart-card">
+            <div class="chart-title" style="color:#1a73e8">Conversões por Tipo de Campanha</div>
+            <div style="height:200px;"><canvas id="chGoogleCreative"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title" style="color:#1a73e8">CPA por Tipo (R$)</div>
+            <div style="height:200px;"><canvas id="chGoogleCPA"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /full-view -->
+
+  <!-- STORE PANEL -->
+  <div id="store-panel">
+    <div class="sp-hdr">
+      <div><div class="sp-name" id="sp-name"></div><div class="sp-grp" id="sp-grp"></div></div>
+      <button class="btn btn-setup" onclick="onStore('')" style="background:#64748b;">← Todas as lojas</button>
+    </div>
+    <div class="sp-tabs">
+      <button class="sptab active m" onclick="switchSpTab('meta',this)">📘 Meta Ads</button>
+      <button class="sptab g" onclick="switchSpTab('google',this)">🔵 Google Ads</button>
+    </div>
+    <div id="sp-meta-view">
+      <div class="sp-kpi-grid" id="sp-meta-kpis"></div>
+      <div class="sp-chart-row">
+        <div class="chart-card"><div class="chart-title" style="color:var(--meta)">Evolução de Leads — Meta Ads</div><div class="chart-box"><canvas id="spMeta1"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" style="color:var(--meta)">Investimento Meta (R$)</div><div class="chart-box"><canvas id="spMeta2"></canvas></div></div>
+      </div>
+      <div class="table-wrap"><div class="sp-table"><table><thead><tr><th>Mês</th><th>Leads</th><th>Invest. (R$)</th><th>CPL (R$)</th><th>Impressões</th></tr></thead><tbody id="sp-meta-body"></tbody></table></div></div>
+    </div>
+    <div id="sp-google-view" style="display:none;">
+      <div class="sp-kpi-grid" id="sp-google-kpis"></div>
+      <div class="sp-chart-row">
+        <div class="chart-card"><div class="chart-title" style="color:#1a73e8">Conversões — Google Ads</div><div class="chart-box"><canvas id="spGoogle1"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" style="color:#1a73e8">Investimento Google (R$)</div><div class="chart-box"><canvas id="spGoogle2"></canvas></div></div>
+      </div>
+      <div class="table-wrap"><div class="sp-table"><table><thead><tr><th>Mês</th><th>Conversões</th><th>Invest. (R$)</th><th>CPA (R$)</th><th>Cliques</th><th>CTR</th></tr></thead><tbody id="sp-google-body"></tbody></table></div></div>
+    </div>
+  </div>
+</main>
+<footer id="footer">Grupo Raviera · Dashboard Tráfego Digital · Meta Ads + Google Ads</footer>
+
+<script>
+// ══════════════════════════════════════════════════
+const META_CSV_URL    = 'SUA_URL_META_SHEETS_CSV';
+const GOOGLE_CSV_URL  = 'SUA_URL_GOOGLE_SHEETS_CSV';
+const META_CSV_URL_25 = 'SUA_URL_META_SHEETS_CSV_2025';
+
+
+const GOOGLE_CSV_URL_25='SUA_URL_GOOGLE_SHEETS_CSV_2025';
+
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+const GRUPO_ORDEM = ['Hyundai','Nissan','Seminovos','BMW Group','BYD','Jeep','RAM','Toyota','Mercedes'];
+const GC = {'Hyundai':'#003087','Nissan':'#c0392b','Seminovos':'#16a34a','BMW Group':'#1c1c1c','BYD':'#e31937','Jeep':'#1b5e20','RAM':'#7f1d1d','Toyota':'#cc0000','Mercedes':'#00adef'};
+
+const LOJAS = [
+  {n:'Hyundai Campo Grande',g:'Hyundai',    mInv:17000,mL:55,gInv:8000,gC:18},
+  {n:'Hyundai Acre',        g:'Hyundai',    mInv:6900, mL:21,gInv:3200,gC:7},
+  {n:'Nissan Campo Grande', g:'Nissan',     mInv:11800,mL:46,gInv:5500,gC:15},
+  {n:'Nissan Dourados',     g:'Nissan',     mInv:8500, mL:24,gInv:3900,gC:9},
+  {n:'Seminovos Campo Grande',g:'Seminovos',mInv:9100, mL:44,gInv:4200,gC:22},
+  {n:'Seminovos Rondônia',  g:'Seminovos',  mInv:5200, mL:25,gInv:2400,gC:12},
+  {n:'Seminovos Acre',      g:'Seminovos',  mInv:3600, mL:14,gInv:1700,gC:7},
+  {n:'BMW Auto Campo Grande',g:'BMW Group', mInv:21000,mL:26,gInv:12000,gC:10},
+  {n:'BMW Motorrad Campo Grande',g:'BMW Group',mInv:8200,mL:10,gInv:4800,gC:4},
+  {n:'BMW MINI Campo Grande',g:'BMW Group', mInv:8800, mL:11,gInv:5200,gC:4},
+  {n:'BMW Auto Dourados',   g:'BMW Group',  mInv:10500,mL:13,gInv:6200,gC:5},
+  {n:'BMW Motorrad Dourados',g:'BMW Group', mInv:5200, mL:6, gInv:3100,gC:2},
+  {n:'BYD Campo Grande',    g:'BYD',        mInv:13000,mL:75,gInv:6000,gC:28},
+  {n:'BYD Dourados',        g:'BYD',        mInv:7500, mL:43,gInv:3500,gC:16},
+  {n:'BYD Acre',            g:'BYD',        mInv:4800, mL:28,gInv:2200,gC:10},
+  {n:'Jeep Porto Velho',    g:'Jeep',        mInv:15800,mL:20,gInv:9000,gC:8},
+  {n:'Jeep Ji-Paraná',      g:'Jeep',        mInv:8800, mL:11,gInv:5000,gC:5},
+  {n:'Jeep Vilhena',        g:'Jeep',        mInv:6500, mL:8, gInv:3800,gC:4},
+  {n:'Jeep Rio Branco',     g:'Jeep',        mInv:7800, mL:10,gInv:4500,gC:5},
+  {n:'RAM Porto Velho',     g:'RAM',          mInv:10800,mL:7, gInv:7000,gC:4},
+  {n:'RAM Ji-Paraná',       g:'RAM',          mInv:6200, mL:4, gInv:4000,gC:2},
+  {n:'RAM Vilhena',         g:'RAM',          mInv:4900, mL:3, gInv:3200,gC:2},
+  {n:'RAM Rio Branco',      g:'RAM',          mInv:5500, mL:4, gInv:3500,gC:2},
+  {n:'Toyota Rio Branco',   g:'Toyota',       mInv:13000,mL:52,gInv:7000,gC:20},
+  {n:'Toyota Cruzeiro do Sul',g:'Toyota',     mInv:6900, mL:28,gInv:3800,gC:11},
+  {n:'Mercedes Caminhões',  g:'Mercedes',     mInv:9400, mL:5, gInv:6000,gC:3},
+];
+
+const MF=[0.82,0.88,0.93,0.97,1.00,1.05];
+const N=(s,a=0.08)=>1+(Math.sin(s*137.5)*a);
+
+function genMeta(){
+  const r=[];
+  LOJAS.forEach((l,li)=>MESES.forEach((m,mi)=>{
+    const f=MF[mi]*N(li*10+mi);
+    const inv=Math.round(l.mInv*f);
+    const leads=Math.max(0,Math.round(l.mL*f*N(li*7+mi,0.12)));
+    const impr=Math.round((inv/0.055)*N(li+mi));
+    const cliq=Math.round(impr*0.015*N(mi*3+li,0.05));
+    r.push([l.n,l.g,`${m}/2026`,inv,impr,cliq,leads,leads>0?+(inv/leads).toFixed(2):0]);
+  }));
+  const jv=r.find(x=>x[0]==='Jeep Vilhena'&&x[2]==='Jun/2026'); if(jv){jv[6]=0;jv[7]=0;}
+  const nd=r.find(x=>x[0]==='Nissan Dourados'&&x[2]==='Jun/2026'); if(nd){nd[6]=Math.round(nd[6]*.5);nd[7]=nd[6]>0?+(nd[3]/nd[6]).toFixed(2):0;}
+  return r;
+}
+
+function genGoogle(){
+  const r=[];
+  LOJAS.forEach((l,li)=>MESES.forEach((m,mi)=>{
+    const f=MF[mi]*N(li*13+mi,0.1);
+    const inv=Math.round(l.gInv*f);
+    const conv=Math.max(0,Math.round(l.gC*f*N(li*9+mi,0.15)));
+    const cliq=Math.round(conv*N(li+mi,0.2)*8);
+    const imp=Math.round(cliq*N(mi*5+li,0.08)*12);
+    const ctr=imp>0?+(cliq/imp*100).toFixed(2):0;
+    r.push([l.n,l.g,`${m}/2026`,inv,imp,cliq,conv,conv>0?+(inv/conv).toFixed(2):0,ctr]);
+  }));
+  return r;
+}
+
+// 2025 historical data (approx 85-92% of 2026 baseline = YoY growth ~10-18%)
+const MF25=[0.73,0.78,0.82,0.85,0.88,0.91];
+const YOY_FACTOR=0.88; // overall 2025 scale vs 2026
+function genMeta25(){
+  const r=[];
+  LOJAS.forEach((l,li)=>MESES.forEach((m,mi)=>{
+    const f=MF25[mi]*N(li*10+mi)*YOY_FACTOR;
+    const inv=Math.round(l.mInv*f);
+    const leads=Math.max(0,Math.round(l.mL*f*N(li*7+mi,0.10)));
+    const impr=Math.round((inv/0.055)*N(li+mi));
+    const cliq=Math.round(impr*0.013*N(mi*3+li,0.05));
+    r.push([l.n,l.g,m+'/2025',inv,impr,cliq,leads,leads>0?+(inv/leads).toFixed(2):0]);
+  }));
+  return r;
+}
+function genGoogle25(){
+  const r=[];
+  LOJAS.forEach((l,li)=>MESES.forEach((m,mi)=>{
+    const f=MF25[mi]*N(li*13+mi,0.1)*YOY_FACTOR;
+    const inv=Math.round(l.gInv*f);
+    const conv=Math.max(0,Math.round(l.gC*f*N(li*9+mi,0.13)));
+    const cliq=Math.round(conv*N(li+mi,0.2)*8);
+    const imp=Math.round(cliq*N(mi*5+li,0.08)*12);
+    const ctr=imp>0?+(cliq/imp*100).toFixed(2):0;
+    r.push([l.n,l.g,m+'/2025',inv,imp,cliq,conv,conv>0?+(inv/conv).toFixed(2):0,ctr]);
+  }));
+  return r;
+}
+
+const CREATIVES = [
+  {fmt:'Vídeo (Reels)',   emoji:'🎬',leads:312,inv:45200,impr:820000,conv:8.2,plat:'Meta'},
+  {fmt:'Carrossel',       emoji:'🖼️', leads:241,inv:46400,impr:710000,conv:6.1,plat:'Meta'},
+  {fmt:'Imagem Estática', emoji:'📸',leads:189,inv:46200,impr:680000,conv:4.8,plat:'Meta'},
+  {fmt:'Stories',         emoji:'⭕',leads:156,inv:40000,impr:590000,conv:3.9,plat:'Meta'},
+  {fmt:'Responsivo (Search)',emoji:'🔍',leads:198,inv:52000,impr:320000,conv:7.1,plat:'Google'},
+  {fmt:'Performance Max', emoji:'⚡',leads:145,inv:48000,impr:580000,conv:5.8,plat:'Google'},
+  {fmt:'Display',         emoji:'🖥️',leads:82, inv:28000,impr:920000,conv:2.1,plat:'Google'},
+];
+
+const PLACEMENTS = [
+  {name:'Facebook Feed',    leads:245,inv:38000,conv:6.8},
+  {name:'Instagram Feed',   leads:198,inv:32000,conv:7.4},
+  {name:'Instagram Reels',  leads:312,inv:45000,conv:8.2},
+  {name:'Facebook Stories', leads:89, inv:18000,conv:4.1},
+  {name:'Instagram Stories',leads:67, inv:14000,conv:3.9},
+  {name:'Audience Network', leads:41, inv:12000,conv:2.8},
+];
+
+// STATE
+let META_ROWS=[], GOOGLE_ROWS=[], META_ROWS_25=[], GOOGLE_ROWS_25=[];
+let curMi=5, curStore='', curPlat='geral', curSpTab='meta', curCmpMode='prev', curCrPlat='meta';
+let curYTD=false, curCrStore='', curConvPlat='meta';
+let charts={};
+
+const BRL=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const NUM=v=>Math.round(v).toLocaleString('pt-BR');
+const P=(c,p)=>p===0?null:(c-p)/p;
+function chip(d,inv=false){
+  if(d===null)return '<span class="chip cf">&#8212;</span>';
+  const up=d>0,good=inv?!up:up,cls=good?(up?'cu':'cd'):(up?'ciu':'cid');
+  return '<span class="chip '+cls+'">'+(up?'&#9650;':'&#9660;')+' '+(Math.abs(d)*100).toFixed(1)+'%</span>';
+}
+function kd(d,inv=false){
+  if(d===null)return'dflat';const up=d>0,good=inv?!up:up;return good?(up?'dup':'ddown'):(up?'dinvup':'dinvdown');
+}
+function karrow(d){if(d===null)return'&#8212;';const up=d>0;return(up?'&#9650;':'&#9660;')+' '+(Math.abs(d)*100).toFixed(1)+'%';}
+
+function getStatus(al,pl,ai,pi){
+  const acpl=al>0?ai/al:0,pcpl=pl>0?pi/pl:0,dl=P(al,pl),dc=P(acpl,pcpl);
+  let level='ok',r=[];
+  if(al===0){level='red';r.push('Zero leads');}
+  else if(dl!==null&&dl<-.30){level='red';r.push('Leads &#9660;'+(Math.abs(dl)*100).toFixed(0)+'%');}
+  else if(dl!==null&&dl<-.10){level='yellow';r.push('Leads &#9660;'+(Math.abs(dl)*100).toFixed(0)+'%');}
+  if(dc!==null&&dc>.30){level='red';r.push('CPL &#9650;'+(dc*100).toFixed(0)+'%');}
+  else if(dc!==null&&dc>.15&&level!=='red'){level='yellow';r.push('CPL &#9650;'+(dc*100).toFixed(0)+'%');}
+  return{level,emoji:level==='red'?'&#x1F534;':level==='yellow'?'&#x1F7E1;':'&#x1F7E2;',cls:level==='red'?'sd-r':level==='yellow'?'sd-y':'sd-g',reasons:r.join(' &middot; ')};
+}
+
+function mrow(loja,mes){return META_ROWS.find(function(r){return r[0]===loja&&r[2]===mes+'/2026';})||Array(8).fill(0);}
+function grow(loja,mes){return GOOGLE_ROWS.find(function(r){return r[0]===loja&&r[2]===mes+'/2026';})||Array(9).fill(0);}
+function mrow25(loja,mes){return META_ROWS_25.find(function(r){return r[0]===loja&&r[2]===mes+'/2025';})||Array(8).fill(0);}
+function grow25(loja,mes){return GOOGLE_ROWS_25.find(function(r){return r[0]===loja&&r[2]===mes+'/2025';})||Array(9).fill(0);}
+
+// YTD aggregators — sums all available months for a store
+function mrowYTD(loja,rows){
+  var src=rows||META_ROWS; var rr=src.filter(function(r){return r[0]===loja;});
+  var s=Array(8).fill(0); s[0]=loja; s[1]=rr[0]?rr[0][1]:'';
+  rr.forEach(function(r){for(var i=3;i<8;i++)s[i]+=+(r[i]||0);});
+  s[7]=s[6]>0?+(s[3]/s[6]).toFixed(2):0; return s;
+}
+function growYTD(loja,rows){
+  var src=rows||GOOGLE_ROWS; var rr=src.filter(function(r){return r[0]===loja;});
+  var s=Array(9).fill(0); s[0]=loja; s[1]=rr[0]?rr[0][1]:'';
+  rr.forEach(function(r){for(var i=3;i<9;i++)s[i]+=+(r[i]||0);});
+  s[7]=s[6]>0?+(s[3]/s[6]).toFixed(2):0;
+  s[8]=s[4]>0?+(s[5]/s[4]*100).toFixed(2):0; return s;
+}
+
+function prevMes(){return MESES[curMi-1]||null;}
+function cmpLabel(){
+  if(curYTD) return 'Jan–'+MESES[curMi>=0?curMi:5]+'/2025';
+  return curCmpMode==='yoy'?MESES[curMi]+'/2025':(prevMes()||'&#8212;');
+}
+function cmpRow(loja,mes){
+  if(curYTD) return mrowYTD(loja,META_ROWS_25);
+  if(curCmpMode==='yoy') return mrow25(loja,mes);
+  var pm=prevMes(); return pm?mrow(loja,pm):Array(8).fill(0);
+}
+function gcmpRow(loja,mes){
+  if(curYTD) return growYTD(loja,GOOGLE_ROWS_25);
+  if(curCmpMode==='yoy') return grow25(loja,mes);
+  var pm=prevMes(); return pm?grow(loja,pm):Array(9).fill(0);
+}
+// Current-period row (month or YTD)
+function curRow(loja){return curYTD?mrowYTD(loja):mrow(loja,MESES[curMi]);}
+function curGRow(loja){return curYTD?growYTD(loja):grow(loja,MESES[curMi]);}
+
+// ── DUAL-COMPARISON HELPERS ──────────────────────────────────────
+function prevMonRow(loja){var pm=prevMes();return pm?mrow(loja,pm):Array(8).fill(0);}
+function yoyMonRow(loja){return curYTD?mrowYTD(loja,META_ROWS_25):mrow25(loja,MESES[curMi]);}
+function prevMonGRow(loja){var pm=prevMes();return pm?grow(loja,pm):Array(9).fill(0);}
+function yoyMonGRow(loja){return curYTD?growYTD(loja,GOOGLE_ROWS_25):grow25(loja,MESES[curMi]);}
+function prevLabel(){if(curYTD)return 'per&#237;odo ant.';var pm=prevMes();return pm?(pm+'/2026'):'&#8212;';}
+function yoyLabel(){if(curYTD)return 'Jan&#8211;'+MESES[curMi>=0?curMi:5]+'/2025';return MESES[curMi]+'/2025';}
+// Delta chip (green/red) for dual comparison
+function dchip(d,inv){
+  if(d===null)return'<span style="color:var(--muted);font-size:10px">&#8212;</span>';
+  var up=d>0,good=inv?!up:up;
+  var col=good?'#22c55e':'#ef4444';
+  var arr=up?'&#9650;':'&#9660;';
+  return'<span style="color:'+col+';font-weight:700;font-size:11px">'+arr+' '+(Math.abs(d)*100).toFixed(1)+'%</span>';
+}
+// KPI card with DUAL comparisons (vs prev month AND vs same month last year)
+function mkKcard(label,curr,prevM,yoyM,fmt,inv,cardCls,tagHtml,feat){
+  var d1=P(curr,prevM),d2=P(curr,yoyM);
+  return'<div class="kcard'+(feat?' feat':'')+' '+cardCls+'">'+tagHtml+
+    '<div class="kl">'+label+'</div>'+
+    '<div class="kv'+(feat?' big':'')+'">'+fmt(curr)+'</div>'+
+    '<div class="kd-dual">'+
+      '<div class="kd-row">'+dchip(d1,inv)+'<span class="kd-lbl">vs '+prevLabel()+'</span></div>'+
+      '<div class="kd-row">'+dchip(d2,inv)+'<span class="kd-lbl">vs '+yoyLabel()+'</span></div>'+
+    '</div></div>';
+}
+
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function mkChart(id,cfg){destroyChart(id);const c=new Chart(document.getElementById(id),cfg);charts[id]=c;return c;}
+
+// ── ALERTS ─────────────────────────────────────────
+function buildAlerts(){
+  const lojas=[...new Set(META_ROWS.map(r=>r[0]))];
+  const cm=MESES[curMi];
+  const flagged=[];
+  lojas.forEach(l=>{
+    const a=curRow(l),p=cmpRow(l,cm);
+    const al=+a[6],pl=+p[6],ai=+a[3],pi=+p[3];
+    const si=getStatus(al,pl,ai,pi);
+    if(si.level!=='ok')flagged.push({l,a,p,al,pl,ai,pi,...si,canal:'Meta'});
+  });
+  const glojas=[...new Set(GOOGLE_ROWS.map(r=>r[0]))];
+  glojas.forEach(l=>{
+    const a=grow(l,cm),p=gcmpRow(l,cm);
+    const al=+a[6],pl=+p[6],ai=+a[3],pi=+p[3];
+    const si=getStatus(al,pl,ai,pi);
+    if(si.level!=='ok'&&!flagged.find(f=>f.l===l))flagged.push({l,a,p,al,pl,ai,pi,...si,canal:'Google'});
+  });
+  flagged.sort((a,b)=>a.level==='red'&&b.level!=='red'?-1:b.level==='red'&&a.level!=='red'?1:0);
+
+  const rc=flagged.filter(f=>f.level==='red').length,yc=flagged.filter(f=>f.level==='yellow').length;
+  const strip=document.getElementById('astrip');
+  var alertMsg='', alertCls='astrip as-ok';
+  if(rc>0){alertCls='astrip as-red';alertMsg='&#x1F6A8; '+flagged.length+' concessionaria'+(flagged.length>1?'s':'')+' precisam de atencao';}
+  else if(yc>0){alertCls='astrip as-yellow';alertMsg='&#x26A0;&#xFE0F; '+yc+' concessionaria'+(yc>1?'s':'')+' com sinais de alerta';}
+  else{alertMsg='&#x2705; Todas as concessionarias dentro dos parametros';}
+  strip.className=alertCls;
+  document.getElementById('atitle').innerHTML=alertMsg;
+  var chipsHtml='';
+  if(rc)chipsHtml+='<span class="achip">&#x1F534; '+rc+' Critico</span>';
+  if(yc)chipsHtml+='<span class="achip">&#x1F7E1; '+yc+' Atencao</span>';
+  chipsHtml+='<span class="achip">&#x1F7E2; '+(lojas.length-flagged.length)+' OK</span>';
+  document.getElementById('achips').innerHTML=chipsHtml;
+
+  const atSec=document.getElementById('attn-sec');
+  if(flagged.length>0){
+    atSec.style.display='block';
+    document.getElementById('attn-body').innerHTML=flagged.map(f=>{
+      const acpl=f.al>0?f.ai/f.al:0,pcpl=f.pl>0?f.pi/f.pl:0;
+      return `<tr><td style="padding:8px 10px;text-align:center"><span class="sdot ${f.cls}">${f.emoji}</span></td><td style="padding:8px 10px;font-weight:600">${f.l}</td><td style="padding:8px 10px;text-align:center"><span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:${f.canal==='Meta'?'#1877F215':'#4285F415'};color:${f.canal==='Meta'?'#1877F2':'#4285F4'}">${f.canal}</span></td><td class="mc"><span style="font-size:15px;font-weight:800;color:${f.canal==='Meta'?'var(--meta)':'#1a73e8'}">${NUM(f.al)}</span></td><td class="mc">${NUM(f.pl)}</td><td class="mc">${chip(P(f.al,f.pl))}</td><td class="mc">${BRL(acpl)}</td><td class="mc">${chip(P(acpl,pcpl),true)}</td><td style="padding:8px 10px;font-size:11px;color:var(--muted)">${f.reasons}</td></tr>`;
+    }).join('');
+  } else atSec.style.display='none';
+}
+
+// ── GERAL VIEW ──────────────────────────────────────
+function renderGeral(){
+  // Show setup panel if no data loaded
+  if(!META_ROWS.length && !GOOGLE_ROWS.length){
+    document.getElementById('setup-panel').style.display='block';
+    document.getElementById('main-dash').style.display='none';
+    document.getElementById('loading').style.display='none';
+    return;
+  }
+  document.getElementById('setup-panel').style.display='none';
+  document.getElementById('main-dash').style.display='';
+  const cm=MESES[curMi],cl=cmpLabel();
+  const lojas=[...new Set(META_ROWS.map(r=>r[0]))];
+  var tmL=0,tpL=0,tyL=0,tmI=0,tpI=0,tyI=0;
+  var tgC=0,tgpC=0,tgyC=0,tgI=0,tgpI=0,tgyI=0;
+  lojas.forEach(function(l){
+    var a=curRow(l),p=prevMonRow(l),y=yoyMonRow(l);
+    tmL+=+a[6];tpL+=+(p[6]||0);tyL+=+(y[6]||0);
+    tmI+=+a[3];tpI+=+(p[3]||0);tyI+=+(y[3]||0);
+    var ga=curGRow(l),gp=prevMonGRow(l),gy=yoyMonGRow(l);
+    tgC+=+ga[6];tgpC+=+(gp[6]||0);tgyC+=+(gy[6]||0);
+    tgI+=+ga[3];tgpI+=+(gp[3]||0);tgyI+=+(gy[3]||0);
+  });
+  var tmCpl=tmL>0?tmI/tmL:0,tpCpl=tpL>0?tpI/tpL:0,tyCpl=tyL>0?tyI/tyL:0;
+  var tgCpa=tgC>0?tgI/tgC:0,tgpCpa=tgpC>0?tgpI/tgpC:0,tgyCpa=tgyC>0?tgyI/tgyC:0;
+
+  document.getElementById('kpi-geral').innerHTML=[
+    mkKcard('Leads Meta',tmL,tpL,tyL,NUM,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',true),
+    mkKcard('Investimento Meta',tmI,tpI,tyI,BRL,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+    mkKcard('Convers&#245;es Google',tgC,tgpC,tgyC,NUM,false,'google-k','<div class="src-tag st-g">Google Ads</div>',true),
+    mkKcard('Investimento Google',tgI,tgpI,tgyI,BRL,false,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+    mkKcard('CPL Meta / CPA Google',(tmCpl+tgCpa)/2,(tpCpl+tgpCpa)/2,(tyCpl+tgyCpa)/2,BRL,true,'green-k','<div class="src-tag st-both">Ambos</div>',false),
+  ].join('');
+
+  const grupos={};
+  GRUPO_ORDEM.forEach(function(g){grupos[g]={mL:0,mLp:0,gC:0,gCp:0};});
+  lojas.forEach(function(l){
+    const g=META_ROWS.find(function(r){return r[0]===l;})?.[1];if(!g||!grupos[g])return;
+    const a=curRow(l),p=cmpRow(l,cm);
+    const ga=curGRow(l),gp=gcmpRow(l,cm);
+    grupos[g].mL+=+a[6];grupos[g].mLp+=+(p[6]||0);
+    grupos[g].gC+=+ga[6];grupos[g].gCp+=+(gp[6]||0);
+  });
+  const gl=GRUPO_ORDEM.filter(g=>grupos[g]),gc=gl.map(g=>GC[g]||'#64748b');
+
+  mkChart('chMetaLeads',{type:'bar',data:{labels:gl,datasets:[{label:cm,data:gl.map(g=>grupos[g].mL),backgroundColor:gc,borderRadius:5},{label:cl,data:gl.map(g=>grupos[g].mLp),backgroundColor:gc.map(c=>c+'55'),borderRadius:5,borderColor:gc,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+  mkChart('chGoogleConv',{type:'bar',data:{labels:gl,datasets:[{label:cm,data:gl.map(g=>grupos[g].gC),backgroundColor:'#4285F4',borderRadius:5},{label:cl,data:gl.map(g=>grupos[g].gCp),backgroundColor:'#4285F455',borderRadius:5,borderColor:'#4285F4',borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+
+  document.getElementById('subGeral').innerHTML='<th class="tl"></th><th class="tl"></th><th class="hm">'+cm+'</th><th class="hm">&#916; M.Ant.</th><th class="hm">&#916; Ano Ant.</th><th>CPL '+cm+'</th><th>&#916; M.Ant.</th><th class="hm">'+cm+'</th><th class="hm">&#916; M.Ant.</th><th class="hm">&#916; Ano Ant.</th><th>CPA '+cm+'</th><th>&#916; M.Ant.</th>';
+  let html='';
+  GRUPO_ORDEM.forEach(g=>{
+    const gl2=lojas.filter(l=>META_ROWS.find(r=>r[0]===l&&r[1]===g));if(!gl2.length)return;
+    const gId=g.replace(/\s+/g,'_');
+    let gaL=0,gpL=0,gaI=0,gpI=0,gaC=0,gpC=0,gaGI=0,gpGI=0;
+    gl2.forEach(function(l){
+      const a=curRow(l),p=cmpRow(l,cm);const ga=curGRow(l),gp=gcmpRow(l,cm);
+      gaL+=+a[6];gpL+=+(p[6]||0);gaI+=+a[3];gpI+=+(p[3]||0);
+      gaC+=+(ga[6]||0);gpC+=+(gp[6]||0);gaGI+=+(ga[3]||0);gpGI+=+(gp[3]||0);
+    });
+    const gcpl=gaL>0?gaI/gaL:0,gpcpl=gpL>0?gpI/gpL:0;
+    const gcpa=gaC>0?gaGI/gaC:0,gpcpa=gpC>0?gpGI/gpC:0;
+    html+='<tr class="gr dark-gr" onclick="toggleGr(\''+gId+'\',this)"><td colspan="2"><span class="gi">&#9660;</span> &nbsp;'+g+' ('+gl2.length+')</td><td class="mc hm"><span class="lv">'+NUM(gaL)+'</span></td><td class="mc hm"><span class="prev">'+NUM(gpL)+'</span></td><td class="mc hm">'+chip(P(gaL,gpL))+'</td><td class="mc">'+BRL(gcpl)+'</td><td class="mc">'+chip(P(gcpl,gpcpl),true)+'</td><td class="mc hm"><span class="gv">'+NUM(gaC)+'</span></td><td class="mc hm"><span class="prev">'+NUM(gpC)+'</span></td><td class="mc hm">'+chip(P(gaC,gpC))+'</td><td class="mc">'+BRL(gcpa)+'</td><td class="mc">'+chip(P(gcpa,gpcpa),true)+'</td></tr>';
+    gl2.forEach(function(l){
+      const a=curRow(l),p=cmpRow(l,cm);const ga=curGRow(l),gp=gcmpRow(l,cm);
+      const al=+a[6],pl=+(p[6]||0),ai=+a[3],pi=+(p[3]||0);
+      const acpl=al>0?ai/al:0,pcpl=pl>0?pi/pl:0;
+      const gac=+(ga[6]||0),gpc=+(gp[6]||0),gai=+(ga[3]||0),gpi=+(gp[3]||0);
+      const gcpa2=gac>0?gai/gac:0,gpcpa2=gpc>0?gpi/gpc:0;
+      const{cls,emoji,level}=getStatus(al,pl,ai,pi);
+      html+='<tr class="sr grp-'+gId+(level==='red'?' fr':level==='yellow'?' fy':'')+'"><td style="text-align:center"><span class="sdot '+cls+'">'+emoji+'</span></td><td class="cn" onclick="onStore(\''+l+'\')">'+l+'</td><td class="mc hm lc"><span class="lv">'+NUM(al)+'</span></td><td class="mc hm lc"><span class="prev">'+NUM(pl)+'</span></td><td class="mc hm lc">'+chip(P(al,pl))+'</td><td class="mc lc">'+BRL(acpl)+'<br><span class="prev">'+BRL(pcpl)+'</span></td><td class="mc">'+chip(P(acpl,pcpl),true)+'</td><td class="mc hm gc"><span class="gv">'+NUM(gac)+'</span></td><td class="mc hm gc"><span class="prev">'+NUM(gpc)+'</span></td><td class="mc hm gc">'+chip(P(gac,gpc))+'</td><td class="mc gc">'+BRL(gcpa2)+'<br><span class="prev">'+BRL(gpcpa2)+'</span></td><td class="mc">'+chip(P(gcpa2,gpcpa2),true)+'</td></tr>';
+    });
+  });
+  const tgCpl2=tmL>0?tmI/tmL:0,tpCpl2=tpL>0?tpI/tpL:0,tgCpa2=tgC>0?tgI/tgC:0,tgpCpa2=tgpC>0?tgpI/tgpC:0;
+  html+='<tr class="tot dark-tot"><td></td><td>TOTAL RAVIERA</td><td class="mc hm lc"><span class="lv">'+NUM(tmL)+'</span></td><td class="mc hm lc"><span class="prev">'+NUM(tpL)+'</span></td><td class="mc hm lc">'+chip(P(tmL,tpL))+'</td><td class="mc">'+BRL(tgCpl2)+'</td><td class="mc">'+chip(P(tgCpl2,tpCpl2),true)+'</td><td class="mc hm gc"><span class="gv">'+NUM(tgC)+'</span></td><td class="mc hm gc"><span class="prev">'+NUM(tgpC)+'</span></td><td class="mc hm gc">'+chip(P(tgC,tgpC))+'</td><td class="mc">'+BRL(tgCpa2)+'</td><td class="mc">'+chip(P(tgCpa2,tgpCpa2),true)+'</td></tr>';
+  document.getElementById('bodyGeral').innerHTML=html;
+  try{renderConvChart();}catch(e){console.error('convChart:',e);}
+}
+
+// ── META VIEW ───────────────────────────────────────
+function renderMeta(){
+  const cm=MESES[curMi],cl=cmpLabel();
+  document.getElementById('meta-period').textContent=cm+' vs '+cl;
+  const lojas=[...new Set(META_ROWS.map(r=>r[0]))];
+  var tL=0,tpL=0,tyL=0,tI=0,tpI=0,tyI=0,tIm=0,tpIm=0,tyIm=0;
+  lojas.forEach(function(l){
+    var a=curRow(l),p=prevMonRow(l),y=yoyMonRow(l);
+    tL+=+a[6];tpL+=+(p[6]||0);tyL+=+(y[6]||0);
+    tI+=+a[3];tpI+=+(p[3]||0);tyI+=+(y[3]||0);
+    tIm+=+a[4];tpIm+=+(p[4]||0);tyIm+=+(y[4]||0);
+  });
+  var tCpl=tL>0?tI/tL:0,tpCpl=tpL>0?tpI/tpL:0,tyCpl=tyL>0?tyI/tyL:0;
+
+  document.getElementById('kpi-meta').innerHTML=[
+    mkKcard('Total Leads',tL,tpL,tyL,NUM,false,'meta-k feat','<div class="src-tag st-m">Meta Ads</div>',true),
+    mkKcard('Investimento',tI,tpI,tyI,BRL,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+    mkKcard('CPL Medio',tCpl,tpCpl,tyCpl,BRL,true,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+    mkKcard('Impressoes',tIm,tpIm,tyIm,NUM,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+    mkKcard('CTR Medio',tIm>0?tL/tIm*100:0,tpIm>0?tpL/tpIm*100:0,tyIm>0?tyL/tyIm*100:0,function(v){return v.toFixed(2)+'%';},false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+  ].join('');
+
+  const grupos={};GRUPO_ORDEM.forEach(function(g){grupos[g]={aL:0,pL:0,aI:0,pI:0};});
+  lojas.forEach(function(l){const g=META_ROWS.find(function(r){return r[0]===l;})?.[1];if(!g||!grupos[g])return;const a=curRow(l),p=cmpRow(l,cm);grupos[g].aL+=+a[6];grupos[g].pL+=+(p[6]||0);grupos[g].aI+=+a[3];grupos[g].pI+=+(p[3]||0);});
+  const gl=GRUPO_ORDEM.filter(function(g){return grupos[g];}),gc=gl.map(function(g){return GC[g]||'#1877F2';});
+  mkChart('chM1',{type:'bar',data:{labels:gl,datasets:[{label:cm,data:gl.map(function(g){return grupos[g].aL;}),backgroundColor:gc,borderRadius:5},{label:cl,data:gl.map(function(g){return grupos[g].pL;}),backgroundColor:gc.map(function(c){return c+'55';}),borderRadius:5,borderColor:gc,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+  mkChart('chM2',{type:'bar',data:{labels:gl,datasets:[{label:cm,data:gl.map(function(g){return grupos[g].aI;}),backgroundColor:'#1877F2',borderRadius:5},{label:cl,data:gl.map(function(g){return grupos[g].pI;}),backgroundColor:'#1877F255',borderRadius:5,borderColor:'#1877F2',borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:function(ctx){return 'R$'+Math.round(ctx.raw).toLocaleString('pt-BR');}}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return 'R$'+Math.round(v/1000)+'k';}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+
+  document.getElementById('subMeta').innerHTML='<th class="tl"></th><th class="tl"></th><th>'+cm+'</th><th>&#916; M.Ant.</th><th>&#916; Ano Ant.</th><th>Invest '+cm+'</th><th>&#916;%</th><th>CPL '+cm+'</th><th>&#916; CPL</th><th class="hm">Impr.</th><th class="hm">&#916;%</th><th class="hm">CTR</th><th class="hm">&#916;%</th>';
+  let html='';
+  GRUPO_ORDEM.forEach(function(g){
+    const gl2=lojas.filter(function(l){return META_ROWS.find(function(r){return r[0]===l&&r[1]===g;});});if(!gl2.length)return;
+    const gId='m'+g.replace(/\s+/g,'_');
+    let gaL=0,gpL=0,gaI=0,gpI=0,gaIm=0,gpIm=0;
+    gl2.forEach(function(l){const a=curRow(l),p=cmpRow(l,cm);gaL+=+a[6];gpL+=+(p[6]||0);gaI+=+a[3];gpI+=+(p[3]||0);gaIm+=+a[4];gpIm+=+(p[4]||0);});
+    const gcpl=gaL>0?gaI/gaL:0,gpcpl=gpL>0?gpI/gpL:0;
+    html+='<tr class="gr meta-gr" onclick="toggleGr(\''+gId+'\',this)"><td colspan="2"><span class="gi">&#9660;</span> &nbsp;'+g+' ('+gl2.length+')</td><td class="mc lc"><span class="lv">'+NUM(gaL)+'</span></td><td class="mc lc"><span class="prev">'+NUM(gpL)+'</span></td><td class="mc lc">'+chip(P(gaL,gpL))+'</td><td class="mc">'+BRL(gaI)+'<br><span class="prev">'+BRL(gpI)+'</span></td><td class="mc">'+chip(P(gaI,gpI))+'</td><td class="mc">'+BRL(gcpl)+'<br><span class="prev">'+BRL(gpcpl)+'</span></td><td class="mc">'+chip(P(gcpl,gpcpl),true)+'</td><td class="mc hm">'+NUM(gaIm)+'</td><td class="mc hm">'+chip(P(gaIm,gpIm))+'</td><td class="mc hm">'+(gaIm>0?(gaL/gaIm*100).toFixed(2)+'%':'&#8212;')+'</td><td class="mc hm">'+chip(P(gaIm>0?gaL/gaIm:0,gpIm>0?gpL/gpIm:0))+'</td></tr>';
+    gl2.forEach(function(l){
+      const a=curRow(l),p=cmpRow(l,cm);
+      const al=+a[6],pl=+(p[6]||0),ai=+a[3],pi=+(p[3]||0),aim=+a[4],pim=+(p[4]||0);
+      const acpl=al>0?ai/al:0,pcpl=pl>0?pi/pl:0;
+      const st=getStatus(al,pl,ai,pi);
+      html+='<tr class="sr grp-'+gId+(st.level==='red'?' fr':st.level==='yellow'?' fy':'')+'"><td style="text-align:center"><span class="sdot '+st.cls+'">'+st.emoji+'</span></td><td class="cn" onclick="onStore(\''+l+'\')">'+l+'</td><td class="mc lc"><span class="lv">'+NUM(al)+'</span></td><td class="mc lc"><span class="prev">'+NUM(pl)+'</span></td><td class="mc lc">'+chip(P(al,pl))+'</td><td class="mc">'+BRL(ai)+'<br><span class="prev">'+BRL(pi)+'</span></td><td class="mc">'+chip(P(ai,pi))+'</td><td class="mc">'+BRL(acpl)+'<br><span class="prev">'+BRL(pcpl)+'</span></td><td class="mc">'+chip(P(acpl,pcpl),true)+'</td><td class="mc hm">'+NUM(aim)+'</td><td class="mc hm">'+chip(P(aim,pim))+'</td><td class="mc hm">'+(aim>0?(al/aim*100).toFixed(2)+'%':'&#8212;')+'</td><td class="mc hm">'+chip(P(aim>0?al/aim:0,pim>0?pl/pim:0))+'</td></tr>';
+    });
+  });
+  html+='<tr class="tot meta-tot"><td></td><td>TOTAL META</td><td class="mc lc"><span class="lv">'+NUM(tL)+'</span></td><td class="mc lc"><span class="prev">'+NUM(tpL)+'</span></td><td class="mc lc">'+chip(P(tL,tpL))+'</td><td class="mc">'+BRL(tI)+'</td><td class="mc">'+chip(P(tI,tpI))+'</td><td class="mc">'+BRL(tCpl)+'</td><td class="mc">'+chip(P(tCpl,tpCpl),true)+'</td><td class="mc hm">'+NUM(tIm)+'</td><td class="mc hm">'+chip(P(tIm,tpIm))+'</td><td colspan="2" class="hm"></td></tr>';
+  document.getElementById('bodyMeta').innerHTML=html;
+}
+
+// ── GOOGLE VIEW ─────────────────────────────────────
+function renderGoogle(){
+  const cm=MESES[curMi],cl=cmpLabel();
+  document.getElementById('google-period').textContent=cm+' vs '+cl;
+  const lojas=[...new Set(GOOGLE_ROWS.map(function(r){return r[0];}))];
+  var tC=0,tpC=0,tyC=0,tI=0,tpI=0,tyI=0,tCl=0,tpCl=0,tyCl=0;
+  lojas.forEach(function(l){
+    var a=curGRow(l),p=prevMonGRow(l),y=yoyMonGRow(l);
+    tC+=+a[6];tpC+=+(p[6]||0);tyC+=+(y[6]||0);
+    tI+=+a[3];tpI+=+(p[3]||0);tyI+=+(y[3]||0);
+    tCl+=+a[5];tpCl+=+(p[5]||0);tyCl+=+(y[5]||0);
+  });
+  var tCpa=tC>0?tI/tC:0,tpCpa=tpC>0?tpI/tpC:0,tyCpa=tyC>0?tyI/tyC:0;
+
+  document.getElementById('kpi-google').innerHTML=[
+    mkKcard('Total Conversoes',tC,tpC,tyC,NUM,false,'google-k feat','<div class="src-tag st-g">Google Ads</div>',true),
+    mkKcard('Investimento',tI,tpI,tyI,BRL,false,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+    mkKcard('CPA Medio',tCpa,tpCpa,tyCpa,BRL,true,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+    mkKcard('Cliques',tCl,tpCl,tyCl,NUM,false,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+    mkKcard('Taxa Conversao',tCl>0?tC/tCl*100:0,tpCl>0?tpC/tpCl*100:0,tyCl>0?tyC/tyCl*100:0,function(v){return v.toFixed(2)+'%';},false,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+  ].join('');
+
+  const grupos={};GRUPO_ORDEM.forEach(function(g){grupos[g]={aC:0,pC:0,aI:0,pI:0};});
+  lojas.forEach(function(l){const g=GOOGLE_ROWS.find(function(r){return r[0]===l;})?.[1];if(!g||!grupos[g])return;const a=curGRow(l),p=gcmpRow(l,cm);grupos[g].aC+=+a[6];grupos[g].pC+=+(p[6]||0);grupos[g].aI+=+a[3];grupos[g].pI+=+(p[3]||0);});
+  const gl=GRUPO_ORDEM.filter(function(g){return grupos[g];});
+  mkChart('chG1',{type:'bar',data:{labels:gl,datasets:[{label:cm,data:gl.map(function(g){return grupos[g].aC;}),backgroundColor:'#4285F4',borderRadius:5},{label:cl,data:gl.map(function(g){return grupos[g].pC;}),backgroundColor:'#4285F455',borderRadius:5,borderColor:'#4285F4',borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+  mkChart('chG2',{type:'bar',data:{labels:gl,datasets:[{label:cm,data:gl.map(function(g){return grupos[g].aI;}),backgroundColor:'#34A853',borderRadius:5},{label:cl,data:gl.map(function(g){return grupos[g].pI;}),backgroundColor:'#34A85355',borderRadius:5,borderColor:'#34A853',borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:function(ctx){return 'R$'+Math.round(ctx.raw).toLocaleString('pt-BR');}}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return 'R$'+Math.round(v/1000)+'k';}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+
+  document.getElementById('subGoogle').innerHTML='<th class="tl"></th><th class="tl"></th><th>'+cm+'</th><th>&#916; M.Ant.</th><th>&#916; Ano Ant.</th><th>Invest '+cm+'</th><th>&#916;%</th><th>CPA '+cm+'</th><th>&#916; CPA</th><th class="hm">Cliques</th><th class="hm">&#916;%</th><th class="hm">CTR</th><th class="hm">&#916;%</th>';
+  let html='';
+  GRUPO_ORDEM.forEach(function(g){
+    const gl2=lojas.filter(function(l){return GOOGLE_ROWS.find(function(r){return r[0]===l&&r[1]===g;});});if(!gl2.length)return;
+    const gId='g'+g.replace(/\s+/g,'_');
+    let gaC=0,gpC=0,gaI=0,gpI=0,gaCl=0,gpCl=0;
+    gl2.forEach(function(l){const a=curGRow(l),p=gcmpRow(l,cm);gaC+=+a[6];gpC+=+(p[6]||0);gaI+=+a[3];gpI+=+(p[3]||0);gaCl+=+a[5];gpCl+=+(p[5]||0);});
+    const gcpa=gaC>0?gaI/gaC:0,gpcpa=gpC>0?gpI/gpC:0;
+    html+='<tr class="gr google-gr" onclick="toggleGr(\''+gId+'\',this)"><td colspan="2"><span class="gi">&#9660;</span> &nbsp;'+g+' ('+gl2.length+')</td><td class="mc gc"><span class="gv">'+NUM(gaC)+'</span></td><td class="mc gc"><span class="prev">'+NUM(gpC)+'</span></td><td class="mc gc">'+chip(P(gaC,gpC))+'</td><td class="mc">'+BRL(gaI)+'<br><span class="prev">'+BRL(gpI)+'</span></td><td class="mc">'+chip(P(gaI,gpI))+'</td><td class="mc">'+BRL(gcpa)+'<br><span class="prev">'+BRL(gpcpa)+'</span></td><td class="mc">'+chip(P(gcpa,gpcpa),true)+'</td><td class="mc hm">'+NUM(gaCl)+'</td><td class="mc hm">'+chip(P(gaCl,gpCl))+'</td><td class="mc hm">'+(gaCl>0?(gaC/gaCl*100).toFixed(2)+'%':'&#8212;')+'</td><td class="mc hm">'+chip(P(gaCl>0?gaC/gaCl:0,gpCl>0?gpC/gpCl:0))+'</td></tr>';
+    gl2.forEach(function(l){
+      const a=curGRow(l),p=gcmpRow(l,cm);
+      const ac=+a[6],pc=+(p[6]||0),ai=+a[3],pi=+(p[3]||0),acl=+a[5],pcl=+(p[5]||0);
+      const acpa=ac>0?ai/ac:0,pcpa=pc>0?pi/pc:0;
+      const st=getStatus(ac,pc,ai,pi);
+      html+='<tr class="sr grp-'+gId+(st.level==='red'?' fr':st.level==='yellow'?' fy':'')+'"><td style="text-align:center"><span class="sdot '+st.cls+'">'+st.emoji+'</span></td><td class="cn" onclick="onStore(\''+l+'\')">'+l+'</td><td class="mc gc"><span class="gv">'+NUM(ac)+'</span></td><td class="mc gc"><span class="prev">'+NUM(pc)+'</span></td><td class="mc gc">'+chip(P(ac,pc))+'</td><td class="mc">'+BRL(ai)+'<br><span class="prev">'+BRL(pi)+'</span></td><td class="mc">'+chip(P(ai,pi))+'</td><td class="mc">'+BRL(acpa)+'<br><span class="prev">'+BRL(pcpa)+'</span></td><td class="mc">'+chip(P(acpa,pcpa),true)+'</td><td class="mc hm">'+NUM(acl)+'</td><td class="mc hm">'+chip(P(acl,pcl))+'</td><td class="mc hm">'+(acl>0?(ac/acl*100).toFixed(2)+'%':'&#8212;')+'</td><td class="mc hm">'+chip(P(acl>0?ac/acl:0,pcl>0?pc/pcl:0))+'</td></tr>';
+    });
+  });
+  html+='<tr class="tot google-tot"><td></td><td>TOTAL GOOGLE</td><td class="mc gc"><span class="gv">'+NUM(tC)+'</span></td><td class="mc gc"><span class="prev">'+NUM(tpC)+'</span></td><td class="mc gc">'+chip(P(tC,tpC))+'</td><td class="mc">'+BRL(tI)+'</td><td class="mc">'+chip(P(tI,tpI))+'</td><td class="mc">'+BRL(tCpa)+'</td><td class="mc">'+chip(P(tCpa,tpCpa),true)+'</td><td class="mc hm">'+NUM(tCl)+'</td><td class="mc hm">'+chip(P(tCl,tpCl))+'</td><td colspan="2" class="hm"></td></tr>';
+  document.getElementById('bodyGoogle').innerHTML=html;
+}
+
+// ── CREATIVE VIEW ───────────────────────────────────
+const THUMB_STYLES=[
+  'background:linear-gradient(135deg,#1877F2,#0d4fa8)',  // video
+  'background:linear-gradient(135deg,#6366f1,#4338ca)',  // carousel
+  'background:linear-gradient(135deg,#0891b2,#0e7490)',  // static
+  'background:linear-gradient(135deg,#d97706,#b45309)',  // stories
+  'background:linear-gradient(135deg,#4285F4,#1a56db)',  // search
+  'background:linear-gradient(135deg,#34A853,#15803d)',  // pmax
+  'background:linear-gradient(135deg,#64748b,#475569)',  // display
+];
+const THUMB_ICONS=['&#x1F3AC;','&#x1F5BC;','&#x1F4F8;','&#x23CF;','&#x1F50D;','&#x26A1;','&#x1F5A5;'];
+
+function getScaledCreatives(storeName){
+  if(!storeName) return CREATIVES;
+  // Get the store total leads from current period to compute scaling factor
+  var smr=curRow(storeName); var sgr=curGRow(storeName);
+  var storeMetaLeads=+(smr[6]||0); var storeGoogleLeads=+(sgr[6]||0);
+  var totMetaLeads=0,totGoogleLeads=0;
+  var lojas=[...new Set(META_ROWS.map(function(r){return r[0];}))];
+  lojas.forEach(function(l){totMetaLeads+=+(curRow(l)[6]||0); totGoogleLeads+=+(curGRow(l)[6]||0);});
+  var mf=totMetaLeads>0?storeMetaLeads/totMetaLeads:0;
+  var gf=totGoogleLeads>0?storeGoogleLeads/totGoogleLeads:0;
+  return CREATIVES.map(function(c){
+    var f=c.plat==='Meta'?mf:gf;
+    var newLeads=Math.round(c.leads*f);
+    var newInv=Math.round(c.inv*f);
+    var newImpr=Math.round(c.impr*f);
+    // conv rate stays roughly the same (characteristic of format, not store volume)
+    var convVar=0.95+Math.random()*0.1; // small randomisation ±5%
+    return Object.assign({},c,{leads:newLeads,inv:newInv,impr:newImpr,conv:+(c.conv*convVar).toFixed(1)});
+  });
+}
+
+function onCrStore(val){
+  curCrStore=val;
+  var tag=document.getElementById('cre-store-tag');
+  if(val){tag.style.display='inline-block';tag.textContent=val;}
+  else{tag.style.display='none';}
+  renderCreative();
+}
+
+function renderCreative(){
+  var scaled=getScaledCreatives(curCrStore);
+  var metaCreatives=scaled.filter(function(c){return c.plat==='Meta';});
+  var googleCreatives=scaled.filter(function(c){return c.plat==='Google';});
+  var allLeads=scaled.reduce(function(s,c){return s+c.leads;},0);
+  var allInv=scaled.reduce(function(s,c){return s+c.inv;},0);
+  var bestConv=scaled.reduce(function(a,b){return b.conv>a.conv?b:a;});
+  var periodoLabel=curYTD?'Jan-Jun/2026':(MESES[curMi]+'/2026');
+  var lojaLabel=curCrStore?(' · '+curCrStore):' · Todas as lojas Raviera';
+
+  // Top banner
+  document.getElementById('cre-banner').innerHTML='<div style="flex:1;min-width:200px"><div style="font-size:16px;font-weight:800;margin-bottom:3px;">&#127912; Formatos de Anuncio &middot; Performance por Criativo</div><div style="font-size:12px;opacity:.75;">Ranking por taxa de conversao &middot; '+periodoLabel+lojaLabel+'</div></div>'
+    +'<div class="cre-divider"></div>'
+    +'<div class="cre-top-kpi"><div class="cre-top-kpi-v">'+NUM(allLeads)+'</div><div class="cre-top-kpi-l">Total Leads</div></div>'
+    +'<div class="cre-divider"></div>'
+    +'<div class="cre-top-kpi"><div class="cre-top-kpi-v">'+BRL(allInv)+'</div><div class="cre-top-kpi-l">Invest. Total</div></div>'
+    +'<div class="cre-divider"></div>'
+    +'<div class="cre-top-kpi"><div class="cre-top-kpi-v" style="color:#fbbf24">'+bestConv.conv.toFixed(1)+'%</div><div class="cre-top-kpi-l">Melhor Conv.</div></div>'
+    +'<div class="cre-divider"></div>'
+    +'<div class="cre-top-kpi"><div style="font-size:11px;opacity:.9;font-weight:700;">&#127942; Melhor Formato</div><div style="font-size:14px;font-weight:800;color:#fbbf24;margin-top:2px;">'+bestConv.fmt+'</div></div>';
+
+  renderMetaCards(metaCreatives);
+  renderGoogleCards(googleCreatives);
+}
+
+function renderMetaCards(list){
+  const sorted=[...list].sort(function(a,b){return b.conv-a.conv;});
+  const maxConv=sorted[0]?sorted[0].conv:1;
+  const maxLeads=Math.max.apply(null,sorted.map(function(c){return c.leads;}));
+
+  document.getElementById('cre-meta-cards').innerHTML=sorted.map(function(c,i){
+    const cpl=c.leads>0?c.inv/c.leads:0;
+    const convPct=(c.conv/maxConv*100).toFixed(0);
+    const leadsPct=(c.leads/maxLeads*100).toFixed(0);
+    const ci=CREATIVES.indexOf(c);
+    return '<div class="cre-card'+(i===0?' best-card':'')+'"><div class="cre-thumb" style="'+THUMB_STYLES[ci]+'"><span style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))">'+THUMB_ICONS[ci]+'</span>'+(i===0?'<div class="cre-badge-best">&#127942; #1</div>':'')+'<div class="cre-badge-plat cre-badge-meta">Meta</div></div>'
+      +'<div class="cre-body"><div class="cre-name">'+c.emoji+' '+c.fmt+'</div><div class="cre-sub">'+(i===0?'&#127942; Melhor performance':'Posicao #'+(i+1))+' &middot; '+c.plat+'</div>'
+      +'<div class="cre-bar-row"><div class="cre-bar-label" style="font-size:9px;">Conv.%</div><div class="cre-bar-outer"><div class="cre-bar-inner" style="width:'+convPct+'%;background:'+(i===0?'#16a34a':'#1877F2')+'"></div></div><div class="cre-bar-val" style="color:'+(i===0?'#16a34a':'#1877F2')+'">'+c.conv.toFixed(1)+'%</div></div>'
+      +'<div class="cre-bar-row"><div class="cre-bar-label" style="font-size:9px;">Leads</div><div class="cre-bar-outer"><div class="cre-bar-inner" style="width:'+leadsPct+'%;background:#60a5fa"></div></div><div class="cre-bar-val" style="color:#1877F2">'+NUM(c.leads)+'</div></div>'
+      +'<div class="cre-stats"><div class="cre-stat"><div class="cre-stat-l">CPL</div><div class="cre-stat-v'+(i===0?' green':'')+'">'+BRL(cpl)+'</div></div>'
+      +'<div class="cre-stat"><div class="cre-stat-l">Invest</div><div class="cre-stat-v">'+BRL(c.inv)+'</div></div>'
+      +'<div class="cre-stat"><div class="cre-stat-l">Impressoes</div><div class="cre-stat-v">'+NUM(c.impr)+'</div></div>'
+      +'<div class="cre-stat"><div class="cre-stat-l">CTR</div><div class="cre-stat-v">'+(c.impr>0?(c.leads/c.impr*100).toFixed(2)+'%':'&#8212;')+'</div></div></div></div></div>';
+  }).join('');
+
+  const labels=sorted.map(function(c){return c.fmt.length>10?c.fmt.substring(0,10)+'…':c.fmt;});
+  const bgL=sorted.map(function(c,i){return i===0?'#16a34a':'#1877F2';});
+  mkChart('chCreativeLeads',{type:'bar',data:{labels,datasets:[{label:'Leads',data:sorted.map(function(c){return c.leads;}),backgroundColor:bgL,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},y:{ticks:{font:{size:10}}}}}});
+  mkChart('chCreativeCPL',{type:'bar',data:{labels,datasets:[{label:'CPL (R$)',data:sorted.map(function(c){return c.leads>0?(c.inv/c.leads):0;}),backgroundColor:bgL,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return 'R$ '+Math.round(ctx.raw).toLocaleString('pt-BR');}}}},scales:{x:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return 'R$'+Math.round(v);}},grid:{color:'#f1f5f9'}},y:{ticks:{font:{size:10}}}}}});
+
+  const pl=PLACEMENTS.sort(function(a,b){return b.conv-a.conv;});
+  const plIcons=['&#x1F310;','&#x1F4F7;','&#x25B6;','&#x1F4DC;','&#x1F551;','&#x1F4E1;'];
+  document.getElementById('cre-placements').innerHTML=pl.map(function(p,i){
+    return '<div class="cre-place-card'+(i===0?' best-card':'')+'"><div class="cre-place-icon">'+plIcons[i]+'</div><div class="cre-place-name">'+p.name+'</div><div class="cre-place-conv">'+p.conv+'%</div><div class="cre-place-sub">'+NUM(p.leads)+' leads &middot; CPL: '+BRL(p.inv>0&&p.leads>0?p.inv/p.leads:0)+'</div></div>';
+  }).join('');
+}
+
+function renderGoogleCards(list){
+  const sorted=[...list].sort(function(a,b){return b.conv-a.conv;});
+  const maxConv=sorted[0]?sorted[0].conv:1;
+  const maxLeads=Math.max.apply(null,sorted.map(function(c){return c.leads;}));
+
+  document.getElementById('cre-google-cards').innerHTML=sorted.map(function(c,i){
+    const cpl=c.leads>0?c.inv/c.leads:0;
+    const convPct=(c.conv/maxConv*100).toFixed(0);
+    const leadsPct=(c.leads/maxLeads*100).toFixed(0);
+    const ci=CREATIVES.indexOf(c);
+    return '<div class="cre-card'+(i===0?' best-card':'')+'"><div class="cre-thumb" style="'+THUMB_STYLES[ci]+'"><span style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))">'+THUMB_ICONS[ci]+'</span>'+(i===0?'<div class="cre-badge-best">&#127942; #1</div>':'')+'<div class="cre-badge-plat cre-badge-google">Google</div></div>'
+      +'<div class="cre-body"><div class="cre-name">'+c.emoji+' '+c.fmt+'</div><div class="cre-sub">'+(i===0?'&#127942; Melhor performance':'Posicao #'+(i+1))+' &middot; '+c.plat+'</div>'
+      +'<div class="cre-bar-row"><div class="cre-bar-label" style="font-size:9px;">Conv.%</div><div class="cre-bar-outer"><div class="cre-bar-inner" style="width:'+convPct+'%;background:'+(i===0?'#16a34a':'#4285F4')+'"></div></div><div class="cre-bar-val" style="color:'+(i===0?'#16a34a':'#4285F4')+'">'+c.conv.toFixed(1)+'%</div></div>'
+      +'<div class="cre-bar-row"><div class="cre-bar-label" style="font-size:9px;">Conv.</div><div class="cre-bar-outer"><div class="cre-bar-inner" style="width:'+leadsPct+'%;background:#86efac"></div></div><div class="cre-bar-val" style="color:#34A853">'+NUM(c.leads)+'</div></div>'
+      +'<div class="cre-stats"><div class="cre-stat"><div class="cre-stat-l">CPA</div><div class="cre-stat-v'+(i===0?' green':'')+'">'+BRL(cpl)+'</div></div>'
+      +'<div class="cre-stat"><div class="cre-stat-l">Invest</div><div class="cre-stat-v">'+BRL(c.inv)+'</div></div>'
+      +'<div class="cre-stat"><div class="cre-stat-l">Impressoes</div><div class="cre-stat-v">'+NUM(c.impr)+'</div></div>'
+      +'<div class="cre-stat"><div class="cre-stat-l">Taxa Conv</div><div class="cre-stat-v">'+c.conv.toFixed(1)+'%</div></div></div></div></div>';
+  }).join('');
+
+  mkChart('chGoogleCreative',{type:'bar',data:{labels:sorted.map(function(c){return c.fmt.length>10?c.fmt.substring(0,10)+'…':c.fmt;}),datasets:[{label:'Conversoes',data:sorted.map(function(c){return c.leads;}),backgroundColor:sorted.map(function(c,i){return i===0?'#16a34a':'#4285F4';}),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},y:{ticks:{font:{size:10}}}}}});
+  mkChart('chGoogleCPA',{type:'bar',data:{labels:sorted.map(function(c){return c.fmt.length>10?c.fmt.substring(0,10)+'…':c.fmt;}),datasets:[{label:'CPA (R$)',data:sorted.map(function(c){return c.leads>0?(c.inv/c.leads):0;}),backgroundColor:sorted.map(function(c,i){return i===0?'#16a34a':'#34A853';}),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return 'R$ '+Math.round(ctx.raw).toLocaleString('pt-BR');}}}},scales:{x:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return 'R$'+Math.round(v);}},grid:{color:'#f1f5f9'}},y:{ticks:{font:{size:10}}}}}});
+}
+
+function setCrPlat(plat,btn){
+  curCrPlat=plat;
+  document.querySelectorAll('.cre-ptab').forEach(function(t){t.classList.remove('active','m','g');});
+  btn.classList.add('active',plat==='meta'?'m':'g');
+  document.getElementById('cre-meta-view').style.display=plat==='meta'?'':'none';
+  document.getElementById('cre-google-view').style.display=plat==='google'?'':'none';
+}
+
+// ── STORE PANEL ─────────────────────────────────────
+function renderStore(nome){
+  const mrows=META_ROWS.filter(r=>r[0]===nome).sort((a,b)=>MESES.indexOf(a[2].split('/')[0])-MESES.indexOf(b[2].split('/')[0]));
+  const grows2=GOOGLE_ROWS.filter(r=>r[0]===nome).sort((a,b)=>MESES.indexOf(a[2].split('/')[0])-MESES.indexOf(b[2].split('/')[0]));
+  if(!mrows.length)return;
+  const g=mrows[0][1];
+  document.getElementById('sp-name').textContent=nome;
+  document.getElementById('sp-grp').textContent='Grupo '+g;
+
+  const cm=MESES[curMi],cl=cmpLabel();
+  const color=GC[g]||'#2563eb';
+  const curLabel=cm+'/2026';
+  const bgs=mrows.map(function(r){return r[2]===curLabel?color:color+'55';});
+  const gbgs=grows2.map(function(r){return r[2]===curLabel?'#4285F4':'#4285F455';});
+
+  // Meta KPIs
+  const ma=mrows.find(function(r){return r[2]===curLabel;})||Array(8).fill(0);
+  const mpRaw=cmpRow(nome,cm);
+  const mp=mpRaw;
+  const al=+ma[6],pl=+mp[6],ai=+ma[3],pi=+mp[3];
+  const acpl=al>0?ai/al:0,pcpl=pl>0?pi/pl:0;
+  var ymp=yoyMonRow(nome); var yacpl=+(ymp[6]||0)>0?+(ymp[3]||0)/+(ymp[6]||0):0;
+  document.getElementById('sp-meta-kpis').innerHTML=[
+    mkKcard('Leads',al,pl,+(ymp[6]||0),NUM,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',true),
+    mkKcard('Investimento',ai,pi,+(ymp[3]||0),BRL,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+    mkKcard('CPL',acpl,pcpl,yacpl,BRL,true,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+    mkKcard('Impressoes',+ma[4],+(mp[4]||0),+(ymp[4]||0),NUM,false,'meta-k','<div class="src-tag st-m">Meta Ads</div>',false),
+  ].join('');
+
+  // Google KPIs
+  const ga=grows2.find(function(r){return r[2]===curLabel;})||Array(9).fill(0);
+  const gpg=gcmpRow(nome,cm);
+  const gc2=+ga[6],gpc2=+(gpg[6]||0),gi=+ga[3],gpi=+(gpg[3]||0);
+  const gcpa=gc2>0?gi/gc2:0,gpcpa=gpc2>0?gpi/gpc2:0;
+  var ygp=yoyMonGRow(nome); var ygcpa=+(ygp[6]||0)>0?+(ygp[3]||0)/+(ygp[6]||0):0;
+  document.getElementById('sp-google-kpis').innerHTML=[
+    mkKcard('Conversoes',gc2,gpc2,+(ygp[6]||0),NUM,false,'google-k','<div class="src-tag st-g">Google Ads</div>',true),
+    mkKcard('Investimento',gi,gpi,+(ygp[3]||0),BRL,false,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+    mkKcard('CPA',gcpa,gpcpa,ygcpa,BRL,true,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+    mkKcard('Cliques',+ga[5],+(gpg[5]||0),+(ygp[5]||0),NUM,false,'google-k','<div class="src-tag st-g">Google Ads</div>',false),
+  ].join('');
+
+  // Charts
+  destroyChart('spMeta1');destroyChart('spMeta2');destroyChart('spGoogle1');destroyChart('spGoogle2');
+  mkChart('spMeta1',{type:'bar',data:{labels:mrows.map(r=>r[2]),datasets:[{data:mrows.map(r=>+r[6]),backgroundColor:bgs,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+  mkChart('spMeta2',{type:'line',data:{labels:mrows.map(r=>r[2]),datasets:[{data:mrows.map(r=>+r[3]),borderColor:color,backgroundColor:color+'20',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:bgs}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'R$'+Math.round(ctx.raw).toLocaleString('pt-BR')}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+  mkChart('spGoogle1',{type:'bar',data:{labels:grows2.map(r=>r[2]),datasets:[{data:grows2.map(r=>+r[6]),backgroundColor:gbgs,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+  mkChart('spGoogle2',{type:'line',data:{labels:grows2.map(r=>r[2]),datasets:[{data:grows2.map(r=>+r[3]),borderColor:'#4285F4',backgroundColor:'#4285F420',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:gbgs}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'R$'+Math.round(ctx.raw).toLocaleString('pt-BR')}}},scales:{y:{beginAtZero:true,ticks:{font:{size:10},callback:v=>'R$'+Math.round(v/1000)+'k'},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}}}}}});
+
+  // Tables
+  document.getElementById('sp-meta-body').innerHTML=mrows.map(r=>{const l=+r[6],i=+r[3],cpl=l>0?i/l:0;const cur=r[2]===curLabel;return `<tr${cur?' class="cur"':''}><td>${r[2]}${cur?' ◀':''}</td><td>${NUM(l)}</td><td>${BRL(i)}</td><td>${BRL(cpl)}</td><td>${NUM(+r[4])}</td></tr>`;}).join('');
+  document.getElementById('sp-google-body').innerHTML=grows2.map(r=>{const c=+r[6],i=+r[3],cpa=c>0?i/c:0,cl=+r[5],im=+r[4],ctr=cl>0?(c/cl*100).toFixed(2)+'%':'—';const cur=r[2]===curLabel;return `<tr${cur?' class="cur"':''}><td>${r[2]}${cur?' ◀':''}</td><td>${NUM(c)}</td><td>${BRL(i)}</td><td>${BRL(cpa)}</td><td>${NUM(cl)}</td><td>${ctr}</td></tr>`;}).join('');
+
+  // Store alert
+  const{level,emoji,reasons}=getStatus(al,pl,ai,pi);
+  const strip=document.getElementById('astrip');
+  if(level==='red'){strip.className='astrip as-red';document.getElementById('atitle').innerHTML='&#x1F6A8; '+nome+': '+(reasons||'requer atencao');}
+  else if(level==='yellow'){strip.className='astrip as-yellow';document.getElementById('atitle').innerHTML='&#x26A0;&#xFE0F; '+nome+': '+reasons;}
+  else{strip.className='astrip as-ok';document.getElementById('atitle').innerHTML='&#x2705; '+nome+': performance OK';}
+  document.getElementById('achips').innerHTML='';
+}
+
+// ── INTERACTIONS ─────────────────────────────────────
+function switchPlatform(plat){
+  curPlat=plat;
+  document.querySelectorAll('.ptab').forEach((t,i)=>{t.classList.toggle('active',['geral','meta','google','creative'][i]===plat);});
+  ['geral','meta','google','creative'].forEach(v=>{ const el=document.getElementById('view-'+v); if(el) el.style.display=v===plat?'':'none'; });
+  if(!curStore){
+    try{
+      if(plat==='geral')renderGeral();
+      else if(plat==='meta')renderMeta();
+      else if(plat==='google')renderGoogle();
+      else if(plat==='creative')renderCreative();
+    }catch(e){console.error('render error:',e);}
+  }
+}
+
+function switchSpTab(tab,btn){
+  curSpTab=tab;
+  document.querySelectorAll('.sptab').forEach(t=>{t.classList.remove('active','m','g');});
+  btn.classList.add('active',tab==='meta'?'m':'g');
+  document.getElementById('sp-meta-view').style.display=tab==='meta'?'':'none';
+  document.getElementById('sp-google-view').style.display=tab==='google'?'':'none';
+}
+
+function onMonthChange(idx){
+  if(idx==='ytd'){
+    curYTD=true;
+    document.querySelectorAll('.mtab').forEach(function(t){t.classList.remove('active');});
+    const ytdBtn=document.getElementById('mtab-ytd');if(ytdBtn)ytdBtn.classList.add('active');
+    // Hide comparison toggle (YTD always compares vs same period 2025)
+    const ct=document.getElementById('cmpToggle');if(ct)ct.style.opacity='0.4';
+  } else {
+    curYTD=false; curMi=idx;
+    document.querySelectorAll('.mtab').forEach(function(t,i){t.classList.toggle('active',i===idx);});
+    const ytdBtn=document.getElementById('mtab-ytd');if(ytdBtn)ytdBtn.classList.remove('active');
+    const ct=document.getElementById('cmpToggle');if(ct)ct.style.opacity='1';
+  }
+  if(curStore)renderStore(curStore);
+  else switchPlatform(curPlat);
+  buildAlerts();
+}
+
+function onStore(val){
+  curStore=val;
+  document.getElementById('ssel').value=val;
+  if(val){
+    document.getElementById('full-view').style.display='none';
+    document.getElementById('store-panel').style.display='block';
+    renderStore(val);
+  } else {
+    document.getElementById('full-view').style.display='block';
+    document.getElementById('store-panel').style.display='none';
+    switchPlatform(curPlat);
+    buildAlerts();
+  }
+}
+
+function toggleGr(id,row){row.classList.toggle('col');document.querySelectorAll('.grp-'+id).forEach(function(r){r.classList.toggle('hidden');});}
+function openMod(){document.getElementById('mov').classList.add('open');}
+function closeMod(){document.getElementById('mov').classList.remove('open');}
+
+function setCmpMode(mode){
+  curCmpMode=mode;
+  document.getElementById('ctab-prev').classList.toggle('active',mode==='prev');
+  document.getElementById('ctab-yoy').classList.toggle('active',mode==='yoy');
+  if(curStore) renderStore(curStore);
+  else switchPlatform(curPlat);
+  buildAlerts();
+}
+
+
+// ── CONV RATE BY STORE CHART ─────────────────────────────────────────────────
+function setConvPlat(plat){
+  curConvPlat=plat;
+  ['meta','google','both'].forEach(function(p){
+    var btn=document.getElementById('convtab-'+p);
+    if(!btn)return;
+    btn.classList.remove('active','m','g');
+    if(p===plat){
+      btn.classList.add('active');
+      if(p==='meta')btn.classList.add('m');
+      else if(p==='google')btn.classList.add('g');
+      else{btn.style.background='#ede9fe';btn.style.borderColor='#6366f1';btn.style.color='#6366f1';}
+    } else {
+      btn.style.background='';btn.style.borderColor='';btn.style.color='';
+    }
+  });
+  renderConvChart();
+}
+
+function renderConvChart(){
+  var cm=MESES[curMi];
+  var lbl=document.getElementById('conv-period-lbl');
+  if(lbl) lbl.textContent=curYTD?'Jan-Jun/2026':cm+'/2026';
+
+  var lojas=[...new Set(META_ROWS.map(function(r){return r[0];}))];
+  // Build per-store conv%
+  var data=lojas.map(function(l){
+    var mr=curRow(l); var gr=curGRow(l);
+    var mClicks=+mr[5]||1; var mLeads=+mr[6]||0;
+    var gClicks=+gr[5]||1; var gConv=+gr[6]||0;
+    var grp=mr[1]||'';
+    return {l:l,g:grp,mConv:mClicks>0?(mLeads/mClicks*100):0,gConv:gClicks>0?(gConv/gClicks*100):0};
+  });
+
+  // Sort by selected platform conv% desc
+  data.sort(function(a,b){
+    if(curConvPlat==='google')return b.gConv-a.gConv;
+    return b.mConv-a.mConv;
+  });
+
+  var labels=data.map(function(d){
+    // shorten label
+    return d.l.replace('Campo Grande','CG').replace('Porto Velho','PVH')
+              .replace('Ji-Paraná','Ji-P').replace('Rio Branco','RBR')
+              .replace('Cruzeiro do Sul','CZS').replace('Dourados','Dou')
+              .replace('Rondônia','RO').replace('Vilhena','VLH');
+  });
+  var colors=data.map(function(d){return GC[d.g]||'#64748b';});
+
+  var datasets=[];
+  if(curConvPlat==='meta'||curConvPlat==='both'){
+    datasets.push({label:'Meta Conv.%',data:data.map(function(d){return +d.mConv.toFixed(2);}),
+      backgroundColor:colors,borderRadius:4,barPercentage:.7});
+  }
+  if(curConvPlat==='google'||curConvPlat==='both'){
+    datasets.push({label:'Google Conv.%',data:data.map(function(d){return +d.gConv.toFixed(2);}),
+      backgroundColor:curConvPlat==='both'?colors.map(function(c){return c+'88';}):colors,
+      borderRadius:4,barPercentage:.7,
+      borderColor:curConvPlat==='both'?colors:undefined,
+      borderWidth:curConvPlat==='both'?1.5:0});
+  }
+
+  mkChart('chConvStore',{type:'bar',data:{labels:labels,datasets:datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},
+        tooltip:{callbacks:{label:function(ctx){return ctx.dataset.label+': '+ctx.raw.toFixed(2)+'%';}}}},
+      scales:{
+        x:{ticks:{font:{size:9},maxRotation:60,minRotation:45},grid:{display:false}},
+        y:{beginAtZero:true,ticks:{font:{size:10},callback:function(v){return v+'%';}},
+           grid:{color:'#f1f5f9'},title:{display:true,text:'Taxa Conv. (%)',font:{size:10}}}
+      }}});
+}
+
+// ── INIT ─────────────────────────────────────────────
+async function init(){
+  const isDemo=!localStorage.getItem('rv_meta_url') && META_CSV_URL==='SUA_URL_META_SHEETS_CSV';
+  document.getElementById('lmsg').textContent=isDemo?'Carregando dados de demonstração...':'Conectando ao Google Sheets...';
+  // Load from Google Sheets CSV (automatic) or leave empty for manual upload
+  const savedMeta   = localStorage.getItem('rv_meta_url')   || META_CSV_URL;
+  const savedGoogle = localStorage.getItem('rv_google_url') || GOOGLE_CSV_URL;
+  const savedMeta25 = localStorage.getItem('rv_meta25_url') || META_CSV_URL_25;
+  const savedGoog25 = localStorage.getItem('rv_goog25_url') || GOOGLE_CSV_URL_25;
+
+  if(!isDemo || savedMeta !== META_CSV_URL){
+    document.getElementById('lmsg').textContent='Conectando ao Google Sheets...';
+    const parse=t=>t.trim().split('\n').slice(1).map(l=>l.split(',').map(v=>v.replace(/^"|"$/g,'').trim()));
+    try{const t=await(await fetch(savedMeta)).text();META_ROWS=parse(t);}catch(e){console.warn('Meta CSV:',e);}
+    try{const t=await(await fetch(savedGoogle)).text();GOOGLE_ROWS=parse(t);}catch(e){console.warn('Google CSV:',e);}
+    try{const t=await(await fetch(savedMeta25)).text();META_ROWS_25=parse(t);}catch(e){console.warn('Meta25 CSV:',e);}
+    try{const t=await(await fetch(savedGoog25)).text();GOOGLE_ROWS_25=parse(t);}catch(e){console.warn('Goog25 CSV:',e);}
+  }
+
+  // Month tabs
+  const availM=[...new Set(META_ROWS.map(function(r){return r[2].split('/')[0];}))];
+  const mt=document.getElementById('mtabs');
+  MESES.forEach(function(m,i){
+    if(!availM.includes(m))return;
+    const t=document.createElement('button');t.className='mtab'+(i===curMi?' active':'');t.textContent=m;t.onclick=function(){onMonthChange(i);};mt.appendChild(t);
+  });
+  // "Ano" YTD tab
+  const ytdBtn=document.createElement('button');ytdBtn.id='mtab-ytd';ytdBtn.className='mtab';ytdBtn.textContent='Ano';
+  ytdBtn.style.cssText='margin-left:4px;border-color:rgba(255,255,255,.5);font-style:italic;';
+  ytdBtn.onclick=function(){onMonthChange('ytd');};mt.appendChild(ytdBtn);
+
+  // Populate creative store selector
+  const crSel=document.getElementById('cre-ssel');
+  GRUPO_ORDEM.forEach(function(g){
+    const ls=[...new Set(META_ROWS.filter(function(r){return r[1]===g;}).map(function(r){return r[0];}))];if(!ls.length)return;
+    const og=document.createElement('optgroup');og.label=g;
+    ls.forEach(function(l){const o=document.createElement('option');o.value=l;o.textContent=l;og.appendChild(o);});
+    crSel.appendChild(og);
+  });
+
+  // Store select
+  const sel=document.getElementById('ssel');
+  GRUPO_ORDEM.forEach(g=>{
+    const ls=[...new Set(META_ROWS.filter(r=>r[1]===g).map(r=>r[0]))];if(!ls.length)return;
+    const og=document.createElement('optgroup');og.label=g;
+    ls.forEach(l=>{const o=document.createElement('option');o.value=l;o.textContent=l;og.appendChild(o);});
+    sel.appendChild(og);
+  });
+
+  document.getElementById('hupd').innerHTML=`Atualizado<br>${new Date().toLocaleString('pt-BR')}`;
+
+  // Failsafe: always hide loading after 10s even if errors occur
+  setTimeout(()=>{ document.getElementById('loading').style.display='none'; }, 10000);
+
+  setTimeout(()=>{
+    try { buildAlerts(); } catch(e){ console.error('buildAlerts error:',e); }
+    try { renderGeral(); } catch(e){ console.error('renderGeral error:',e); }
+    document.getElementById('loading').style.display='none';
+    if(isDemo && document.getElementById('footer'))
+      document.getElementById('footer').textContent='MODO DEMONSTRACAO — Configure META_CSV_URL e GOOGLE_CSV_URL para dados reais - Grupo Raviera';
+  },isDemo?800:0);
+}
+
+
+// ── SETUP: Save URLs and load CSV ─────────────────────────────────────────
+function saveURLs(){
+  const m=document.getElementById('inp-meta').value.trim();
+  const g=document.getElementById('inp-google').value.trim();
+  const m25=document.getElementById('inp-meta25').value.trim();
+  const g25=document.getElementById('inp-goog25').value.trim();
+  if(!m||!g){document.getElementById('url-msg').textContent='⚠️ Preencha ao menos as URLs 2026.';return;}
+  localStorage.setItem('rv_meta_url',m);
+  localStorage.setItem('rv_google_url',g);
+  if(m25)localStorage.setItem('rv_meta25_url',m25);
+  if(g25)localStorage.setItem('rv_goog25_url',g25);
+  document.getElementById('url-msg').textContent='✓ Salvo! Recarregando...';
+  setTimeout(()=>location.reload(),800);
+}
+// Populate inputs if already saved
+(function(){
+  const m=localStorage.getItem('rv_meta_url');const g=localStorage.getItem('rv_google_url');
+  const m25=localStorage.getItem('rv_meta25_url');const g25=localStorage.getItem('rv_goog25_url');
+  if(m&&document.getElementById('inp-meta'))document.getElementById('inp-meta').value=m;
+  if(g&&document.getElementById('inp-google'))document.getElementById('inp-google').value=g;
+  if(m25&&document.getElementById('inp-meta25'))document.getElementById('inp-meta25').value=m25;
+  if(g25&&document.getElementById('inp-goog25'))document.getElementById('inp-goog25').value=g25;
+})();
+
+var _csvLoaded={meta:false,google:false,meta25:false,goog25:false};
+function loadCSV(input,target){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const rows=e.target.result.trim().split('\n').slice(1).map(function(l){return l.split(',').map(function(v){return v.replace(/^"|"$/g,'').trim();});});
+    if(target==='meta'){META_ROWS=rows;_csvLoaded.meta=true;}
+    else if(target==='google'){GOOGLE_ROWS=rows;_csvLoaded.google=true;}
+    else if(target==='meta25'){META_ROWS_25=rows;_csvLoaded.meta25=true;}
+    else if(target==='goog25'){GOOGLE_ROWS_25=rows;_csvLoaded.goog25=true;}
+    document.getElementById('csv-msg').textContent='✓ '+file.name+' carregado';
+  };
+  reader.readAsText(file);
+}
+function activateCSV(){
+  if(!META_ROWS.length&&!_csvLoaded.meta){document.getElementById('csv-msg').textContent='⚠️ Importe ao menos o CSV Meta 2026.';return;}
+  document.getElementById('setup-panel').style.display='none';
+  document.getElementById('main-dash').style.display='';
+  // Rebuild tabs
+  const mt=document.getElementById('mtabs');mt.innerHTML='';
+  const availM=[...new Set(META_ROWS.map(function(r){return r[2]?r[2].split('/')[0]:'';}))].filter(Boolean);
+  MESES.forEach(function(m,i){
+    if(!availM.includes(m))return;
+    const t=document.createElement('button');t.className='mtab'+(i===curMi?' active':'');t.textContent=m;t.onclick=function(){onMonthChange(i);};mt.appendChild(t);
+  });
+  const ytdBtn=document.createElement('button');ytdBtn.id='mtab-ytd';ytdBtn.className='mtab';ytdBtn.textContent='Ano';
+  ytdBtn.style.cssText='margin-left:4px;border-color:rgba(255,255,255,.5);font-style:italic;';
+  ytdBtn.onclick=function(){onMonthChange('ytd');};mt.appendChild(ytdBtn);
+  try{buildAlerts();}catch(e){}
+  try{renderGeral();}catch(e){}
+}
+
+
+
+
+window.onerror=function(msg,src,line,col,err){
+  console.error('Global error:',msg,'line:',line);
+  document.getElementById('loading').style.display='none';
+  return false;
+};
+
+window.addEventListener('load',init);
+</script>
+</div>
+</body>
+</html>
